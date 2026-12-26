@@ -11,7 +11,7 @@
   - Settings modal reuses the shared shell feature set: theme, interface colors, language (zh/en/ms, up to 2).
   - Settings persist in localStorage key "webcraft-settings-v1", shared with the sibling pages on the same origin.
 -->
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -20,13 +20,13 @@
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFT0lEQVR42u2ZXYhVVRTHf+feK9nM6PThjGCKWmOZZr0ZVKPUSxAoGgyUgeCDZlQEaR8TFWYP5oyTFRX1kEFRIUYJWUbSdyESRKVN1FQ09kFhJZVUM6PcXv4bFptz7pxz7jlTxF5wOTNn77PWXv/932uvtTcECRIkSJAgQYIECRIkSJAgQXJIBNT0qxasu6LnxcBK2YpibEf/pvNp3uV1PgJmAUeAOnCGsRH9F2beyWpgC7DMG3wzUtNzt5zfBUySbseMacBaoLNg8FM575x8RgN0v02eA3nELaV10vmjmf2qfjXgdbVvLsBmJufdAJ/QAI4ADwOj+n9jEwNys9sF/CJ913jOA9yrtjHgoYkCwDr/iAZwDLhc79YYJqzLOaiq7OyVnudinF8KHNevDmyfCAAiY2CrDP8FLNe7k/S8Xm0ngFUZB+YcvE46DgPTDfAVYArwhVkadeCBiQDAKb9LRo8DV3lt7nmH+vxtAKploP6v+n5FzOw/qLa3gDv190DZADjFNxmKr00w6v6/T/3+AC4dZ4CRof6r+u6pGOcvE/CjwHzgWvXdViYAtZj1fXMDgzZOPK7+PwOLPZrHUd8tn2+BDrHCUn/Qc/jWsgFwCq80Ef6eFMbsjO7Udz8AC2NAcNSfBxxV356Y2d+uto+BFuneWCYANUO7YzJ0v2mLUgTNCJhsIvpXwBwPBPd8TX2eTqD+mCbhEmNjQ1kAOEWLzV68w9umsuzpbcB7ZgY7PTs3mqjfaahfBVqBQ2rv83acUgBwqC8AvpeBF8xajHImNh3Ah9L3vlnj84Hf9X5lzOxvU9shUb+qlBjForQARGkmzxmdAwxJ+T7RODLO5AV1FvCZ9D6qd+80iPpLRftRYIlpr5XJgA7RtA7sB9q9mWyWWV3Ai0A3sF52hlXYJFF/wNORBQA34+0K5i2NBnmKEow68IlZqxWKryDPBv6UreUxs9/nUd8uvywAOH27vBQ9VgbU6WBMtC4KgElaUh/I1mNm8M5WNzASQ30/SI+3DVa9HOYnxbZEOaDtZpUXbYveXVwtMagEp2Lo3yL2NXIsDQCOtbPNgcqa8QbYr45fAosK3lvdbFyhdHYEuKgB9T9VHIiL3GkAcN+9rD670/jTBrxiAtPCgkBwszFTGWEd6I2h/hIBM5ZA/bQAuG/WG+rPTLuTtZiCZNismVqTZwj2BGePV+K6qH8wIepnAcA5eJapKlenjWfu41aTmn4DnNtEQKx5Cc2wqfErRme/ifqt4yRdTuctMQD4VeXzWcduQdgnJV8D5+QAwQ20R3pGTWlc9Y6901Df1+tXgy5o32AOTGbkSeJsDv+GKWTmZQDB9TnPVHkbvGKqCpxsEq/+lMstCYBIE/Wb3l/dzFbuQJgKvG12h64USh3ibcBH3tlercGW2Jay3vCXwIAB9E29e7aIAF4xGeK7UjwEnNkABHt2uNMkVlONc3mpnwSAOxO83RyoTPfuEJoG4TRT0n7eIFN0g3PndUe1DOyFiZ/wDGSkqr8ENgFzdUjrV5WFJjGnqkBylJ2dUKSsMEfWPQnU74spc6OMANxmYsBL+vvJso7HnJOnK2Wuq7Sd60XgRSbobU5IUPJS3weg1yQ6deA7MbVS1jVZ1ZTMB8xy6DJ3dYPmLs9GfLf2LfW35pwtH4AxPZeVUMAlgjDNgDCkHH+vOfaa4t3iuu+2mHJ7cs7ZsvcPJ7wjuwm5H7Qg7PcuRw8bRlS85wL1GQEuLCC77DUsbC+T+uOBsEPV2x7g/AZH3zN0Lnh3k1R1+i4Q67oLPrgJEiRIkCBBggQJEiRIkCBB/s/yDw7AcHsJDT30AAAAAElFTkSuQmCC">
 <script>
 (function () {
+  // 首屏防闪：仅沿用新版（colorsVersion=3）且明确保存过的主题；旧版存档一律按白天默认
+  var theme = 'light';
   try {
     var s = JSON.parse(localStorage.getItem('webcraft-settings-v1') || 'null');
-    var t = (s && (s.theme === 'dark' || s.theme === 'light')) ? s.theme : 'dark';
-    document.documentElement.dataset.theme = t;
-  } catch (e) {
-    document.documentElement.dataset.theme = 'dark';
-  }
+    if (s && s.colorsVersion === 3 && s.themeDefault === 'light' && (s.theme === 'dark' || s.theme === 'light')) theme = s.theme;
+  } catch (e) {}
+  document.documentElement.dataset.theme = theme;
 })();
 </script>
 <style>
@@ -45,14 +45,14 @@
     --text: #e8eaee;
     --muted: #757677;
     --dim: #48494a;
-    --accent: #d7ff3f;
-    --accent-rgb: 215, 255, 63;
+    --accent: #ffffff;
+    --accent-rgb: 255, 255, 255;
     --accent-ink: #090909;
-    --accent-text: #d7ff3f;
-    --accent-hover: #e3ff73;
-    --accent-soft: rgba(215, 255, 63, .1);
-    --accent-line: rgba(215, 255, 63, .4);
-    --brand-fill: #d7ff3f;
+    --accent-text: #ffffff;
+    --accent-hover: #ffffff;
+    --accent-soft: rgba(255, 255, 255, .1);
+    --accent-line: rgba(255, 255, 255, .4);
+    --brand-fill: #ffffff;
     --topbar-bg: #050505;
     --topbar-border: #3f4041;
     --topbar-text: #e8eaee;
@@ -74,7 +74,7 @@
     --mask: rgba(4, 5, 7, .82);
     --toast-bg: #050505;
     --grid-line: rgba(255, 255, 255, .04);
-    --glow: rgba(215, 255, 63, .07);
+    --glow: rgba(255, 255, 255, .07);
     --shadow-modal: 0 40px 110px rgba(0, 0, 0, .85);
     --shadow-float: 0 14px 40px rgba(0, 0, 0, .6);
     --font-display: "Bahnschrift", "DIN Alternate", "Arial Narrow", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -93,14 +93,14 @@
     --text: #15171b;
     --muted: #8c8d8f;
     --dim: #bababc;
-    --accent: #b4e000;
-    --accent-rgb: 180, 224, 0;
-    --accent-ink: #090909;
-    --accent-text: #3d5300;
-    --accent-hover: #c3ec32;
-    --accent-soft: rgba(180, 224, 0, .15);
-    --accent-line: rgba(61, 83, 0, .4);
-    --brand-fill: #3d5300;
+    --accent: #000000;
+    --accent-rgb: 0, 0, 0;
+    --accent-ink: #ffffff;
+    --accent-text: #000000;
+    --accent-hover: #333333;
+    --accent-soft: rgba(0, 0, 0, .15);
+    --accent-line: rgba(0, 0, 0, .4);
+    --brand-fill: #000000;
     --topbar-bg: #fdfdfd;
     --topbar-border: #c3c4c4;
     --topbar-text: #15171b;
@@ -122,7 +122,7 @@
     --mask: rgba(20, 22, 26, .42);
     --toast-bg: #fdfdfd;
     --grid-line: rgba(0, 0, 0, .05);
-    --glow: rgba(180, 224, 0, .1);
+    --glow: rgba(0, 0, 0, .09);
     --shadow-modal: 0 40px 110px rgba(20, 24, 32, .35);
     --shadow-float: 0 14px 40px rgba(20, 24, 32, .18);
   }
@@ -1246,8 +1246,8 @@
 
   /* 父级品牌默认配色（重置当前主题配色时回到这里） */
   const THEME_DEFAULTS = {
-    dark: { accent: '#d7ff3f', bg: '#000000', panel: '#0a0a0a' },
-    light: { accent: '#b4e000', bg: '#ffffff', panel: '#fafafa' }
+    dark: { accent: '#ffffff', bg: '#000000', panel: '#0a0a0a' },
+    light: { accent: '#000000', bg: '#ffffff', panel: '#fafafa' }
   };
   const LANG_META = {
     zh: { native: '简体中文', en: 'CHINESE · SIMPLIFIED' },
@@ -1339,7 +1339,7 @@
     paletteTitle: ['界面配色', 'Interface Colors', 'Warna Antara Muka'],
     paletteDesc: ['调整强调色与深色基底，其余颜色自动适配。', 'Adjust the accent and base colors; the rest adapts automatically.', 'Laraskan warna aksen dan asas; selebihnya menyesuaikan automatik.'],
     colorAccent: ['强调色', 'Accent', 'Aksen'],
-    colorAccentHint: ['黄色部分：按钮、选中框、高亮', 'Yellow parts: buttons, selection, highlights', 'Bahagian kuning: butang, pilihan, sorotan'],
+    colorAccentHint: ['强调色部分：按钮、选中框、高亮', 'Accent parts: buttons, selection, highlights', 'Bahagian aksen: butang, pilihan, sorotan'],
     colorBg: ['背景色', 'Background', 'Latar Belakang'],
     colorBgHint: ['深色部分：画布与顶栏基底', 'Dark parts: canvas and top bar base', 'Bahagian gelap: asas kanvas dan bar atas'],
     colorPanel: ['面板色', 'Surface', 'Permukaan'],
@@ -1426,10 +1426,10 @@
    *  设置状态（结构与子页面完全一致，共用 webcraft-settings-v1）
    * ============================================================ */
   const settings = {
-    theme: 'dark',
+    theme: 'light',
     themeDefault: 'light',
     langs: ['zh'],
-    colorsVersion: 2,
+    colorsVersion: 3,
     colors: {
       dark: Object.assign({}, THEME_DEFAULTS.dark),
       light: Object.assign({}, THEME_DEFAULTS.light)
@@ -1444,15 +1444,15 @@
       const raw = localStorage.getItem(SETTINGS_KEY);
       if (!raw) return;
       const data = JSON.parse(raw);
-      if (data.theme === 'dark' || data.theme === 'light') {
-        // 与子页面一致：带 themeDefault 标记才沿用已保存主题
-        settings.theme = data.themeDefault === 'light' ? data.theme : 'light';
-      }
       if (Array.isArray(data.langs)) {
         const valid = data.langs.filter(l => LANG_META[l]);
         if (valid.length) settings.langs = valid.slice(0, 2);
       }
-      if (data.colorsVersion === 2 && data.colors) {
+      // 旧版存档（柠檬绿配色 / 深色默认，colorsVersion≠3）不再沿用：主题与配色回到新版黑白 / 白天默认
+      if (data.colorsVersion !== 3) return;
+      // 与子页面一致：带 themeDefault 标记才沿用已保存主题
+      if (data.themeDefault === 'light' && (data.theme === 'dark' || data.theme === 'light')) settings.theme = data.theme;
+      if (data.colors) {
         ['dark', 'light'].forEach(th => {
           if (!data.colors[th]) return;
           ['accent', 'bg', 'panel'].forEach(k => {

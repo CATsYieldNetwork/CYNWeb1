@@ -2180,7 +2180,7 @@
     paletteTitle: ['界面配色', 'Interface Colors', 'Warna Antara Muka'],
     paletteDesc: ['调整强调色与深色基底，其余颜色自动适配。', 'Adjust the accent and base colors; the rest adapts automatically.', 'Laraskan warna aksen dan asas; selebihnya menyesuaikan automatik.'],
     colorAccent: ['强调色', 'Accent', 'Aksen'],
-    colorAccentHint: ['黄色部分：按钮、选中框、高亮', 'Yellow parts: buttons, selection, highlights', 'Bahagian kuning: butang, pilihan, sorotan'],
+    colorAccentHint: ['强调色部分：按钮、选中框、高亮', 'Accent parts: buttons, selection, highlights', 'Bahagian aksen: butang, pilihan, sorotan'],
     colorBg: ['背景色', 'Background', 'Latar Belakang'],
     colorBgHint: ['深色部分：画布与顶栏基底', 'Dark parts: canvas and top bar base', 'Bahagian gelap: asas kanvas dan bar atas'],
     colorPanel: ['面板色', 'Surface', 'Permukaan'],
@@ -2247,7 +2247,7 @@
     theme: 'light',
     themeDefault: 'light',
     langs: ['zh'],
-    colorsVersion: 2,
+    colorsVersion: 3,
     colors: {
       dark: Object.assign({}, THEME_DEFAULTS.dark),
       light: Object.assign({}, THEME_DEFAULTS.light)
@@ -2458,25 +2458,26 @@
       const raw = localStorage.getItem(SETTINGS_KEY);
       if (!raw) return;
       const data = JSON.parse(raw);
-      if (data.theme === 'dark' || data.theme === 'light') {
-        // 默认主题改为白天：旧设置无 themeDefault 标记时迁移一次为白天，之后仍按用户选择保存
-        if (data.themeDefault === 'light') settings.theme = data.theme;
-        else { settings.theme = 'light'; migrated = true; }
-      }
       if (Array.isArray(data.langs)) {
         const valid = data.langs.filter(l => LANG_META[l]);
         if (valid.length) settings.langs = valid.slice(0, 2);
       }
-      // 旧版本保存的黄色配色不再沿用，默认配色统一为黑白
-      if (data.colorsVersion === 2 && data.colors) {
-        ['dark', 'light'].forEach(th => {
-          if (!data.colors[th]) return;
-          ['accent', 'bg', 'panel'].forEach(k => {
-            if (/^#[0-9a-f]{6}$/i.test(data.colors[th][k] || '')) {
-              settings.colors[th][k] = data.colors[th][k].toLowerCase();
-            }
+      // 旧版存档（黄色配色 / 深色默认，colorsVersion≠3）不再沿用：主题与配色回到新版黑白 / 白天默认并写回
+      if (data.colorsVersion !== 3) {
+        migrated = true;
+      } else {
+        // 默认主题为白天：带 themeDefault 标记才沿用已保存主题
+        if (data.themeDefault === 'light' && (data.theme === 'dark' || data.theme === 'light')) settings.theme = data.theme;
+        if (data.colors) {
+          ['dark', 'light'].forEach(th => {
+            if (!data.colors[th]) return;
+            ['accent', 'bg', 'panel'].forEach(k => {
+              if (/^#[0-9a-f]{6}$/i.test(data.colors[th][k] || '')) {
+                settings.colors[th][k] = data.colors[th][k].toLowerCase();
+              }
+            });
           });
-        });
+        }
       }
     } catch (e) {}
     if (migrated) saveSettings();
