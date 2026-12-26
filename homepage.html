@@ -7,7 +7,8 @@
       CH.01 可视化网页编辑器 → homepage_webcraft_multiplayer2.1.html
       CH.02 格式工坊         → homepage_formatstudio.html（入口链接为预留位，见 CHANNELS.url 注释）
       CH.03 待定             → 无子网页，预览位为待定设计画面
-  - Hover a channel to preview its real interface; click to enter with a seamless wipe transition.
+  - Hover or tap a channel card to preview its real interface.
+  - Only the arrow button (.ch-go) on a channel card navigates (with a seamless wipe transition).
   - Settings modal reuses the shared shell feature set: theme, interface colors, language (zh/en/ms, up to 2).
   - Settings persist in localStorage key "webcraft-settings-v1", shared with the sibling pages on the same origin.
 -->
@@ -420,9 +421,10 @@
     border: 1px solid var(--border-soft);
     color: var(--text);
     text-decoration: none;
-    cursor: pointer;
+    cursor: default;
     overflow: hidden;
     transition: background .2s, border-color .2s, transform .2s;
+    -webkit-tap-highlight-color: transparent;
   }
   .channel::before {
     content: '';
@@ -441,8 +443,7 @@
   }
   .channel:hover::before,
   .channel.is-active::before { transform: scaleY(1); }
-  .channel:hover { transform: translateX(3px); }
-  .channel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .channel:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
   .ch-idx { width: 42px; flex-shrink: 0; font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--dim); font-stretch: 85%; transition: color .2s; }
   .ch-idx small { display: block; margin-bottom: 4px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .12em; color: var(--dim); font-weight: 500; }
   .channel:hover .ch-idx,
@@ -454,10 +455,28 @@
   .ch-status i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 6px var(--accent); }
   .ch-title { font-size: 16.5px; font-weight: 700; letter-spacing: .01em; color: var(--text); line-height: 1.35; }
   .ch-summary { font-size: 12px; color: var(--muted); line-height: 1.5; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ch-go { width: 34px; height: 34px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); color: var(--muted); background: transparent; transition: background .2s, color .2s, border-color .2s, transform .2s; }
+  .ch-go {
+    width: 34px; height: 34px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 0;
+    margin: 0;
+    appearance: none; -webkit-appearance: none;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    color: var(--muted);
+    background: transparent;
+    font: inherit;
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background .2s, color .2s, border-color .2s, transform .2s;
+  }
   .channel:hover .ch-go,
-  .channel.is-active .ch-go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
-  .channel:hover .ch-go { transform: translate(2px, -2px); }
+  .channel.is-active .ch-go,
+  .ch-go:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .ch-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ch-go:active { transform: translate(1px, -1px); }
   /* 待定 / 链接预留位栏目：状态点降级为暗色，入口按钮虚线化 */
   .channel.is-tbd .ch-status i { background: var(--dim); box-shadow: none; animation: none; }
   .channel.is-tbd .ch-title { opacity: .78; }
@@ -494,8 +513,7 @@
   .mon-name { color: var(--text); overflow: hidden; text-overflow: ellipsis; }
   .mon-format { margin-left: auto; color: var(--dim); flex-shrink: 0; }
 
-  .preview-screen { position: relative; aspect-ratio: 16 / 10; background: var(--frame-bg); overflow: hidden; cursor: pointer; outline: none; isolation: isolate; }
-  .preview-screen:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+  .preview-screen { position: relative; aspect-ratio: 16 / 10; background: var(--frame-bg); overflow: hidden; cursor: default; isolation: isolate; }
   .preview-frame {
     position: absolute;
     top: 0; left: 0;
@@ -559,19 +577,6 @@
     pointer-events: none;
   }
   .pv-tag i { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); animation: blink 1.4s infinite; }
-  .pv-open-hint {
-    position: absolute; right: 14px; bottom: 12px; z-index: 5;
-    display: inline-flex; align-items: center; gap: 5px;
-    padding: 6px 9px;
-    background: var(--accent);
-    color: var(--accent-ink);
-    font-family: var(--font-mono);
-    font-size: 8.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
-    opacity: 0; transform: translateY(4px);
-    transition: opacity .2s, transform .2s;
-    pointer-events: none;
-  }
-  .preview-screen:hover .pv-open-hint { opacity: 1; transform: none; }
   .pv-loading {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6;
     display: inline-flex; align-items: center; gap: 8px;
@@ -631,7 +636,6 @@
   .preview-screen.is-tbd .preview-frame,
   .preview-screen.is-tbd .preview-fallback { opacity: 0; visibility: hidden; }
   .preview-screen.is-tbd .pv-tag,
-  .preview-screen.is-tbd .pv-open-hint,
   .preview-screen.is-tbd .pv-loading,
   .preview-screen.is-tbd .pv-progress { display: none; }
   .preview-screen.is-tbd { cursor: default; }
@@ -1046,8 +1050,17 @@
     .doc-title { font-size: 13px; }
     .topbar .icon-btn { width: 28px; height: 28px; }
   }
-  @media (hover: none) {
-    .pv-open-hint { opacity: 1; transform: none; }
+  /* 触屏 / 粗指针设备：箭头按钮为唯一进入入口，扩大到 44px 可点区域并强化边框 */
+  @media (hover: none), (pointer: coarse) {
+    .channel { padding: 11px 12px; cursor: default; }
+    .ch-go { width: 44px; height: 44px; border-color: var(--accent-line); color: var(--accent-text); }
+    .channel:hover { transform: none; }
+    .channel:hover .ch-go { transform: none; }
+  }
+  /* 仅带悬停能力的精细指针保留桌面位移反馈 */
+  @media (hover: hover) and (pointer: fine) {
+    .channel:hover { transform: translateX(3px); }
+    .channel:hover .ch-go { transform: translate(2px, -2px); }
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
@@ -1082,7 +1095,7 @@
         <span class="vb-live"><i></i>LIVE</span>
         <span class="vb-sep">//</span>
         <span class="vb-label" data-i18n="barPortal" data-i18n-mode="text">首页终端</span>
-        <span class="vb-hint" data-i18n="barHint" data-i18n-mode="text">悬停栏目预览编辑器 · 点击进入</span>
+        <span class="vb-hint" data-i18n="barHint" data-i18n-mode="text">悬停栏目预览 · 点击箭头进入</span>
         <span class="vb-meta"><b id="vpCount">03</b><span data-i18n="barChannels" data-i18n-mode="single">个栏目</span></span>
       </div>
 
@@ -1111,7 +1124,7 @@
             <div class="channels" id="channels">
               <div class="channels-head">
                 <div class="channels-head-left"><span class="sq"></span><b>//</b><span data-i18n="channelsTitle" data-i18n-mode="text">旗下栏目</span></div>
-                <div class="channels-head-right"><b id="chCount">03</b> <span id="channelsNodes">NODES · 悬停预览</span></div>
+                <div class="channels-head-right"><b id="chCount">03</b> <span id="channelsNodes">NODES · 箭头进入</span></div>
               </div>
               <div class="channel-list" id="channelList" role="list"></div>
             </div>
@@ -1129,7 +1142,7 @@
                       <span class="mon-name" id="monName">WEBCRAFT EDITOR</span>
                       <span class="mon-format" id="monFormat">IFRAME · 1440×900</span>
                     </div>
-                    <div class="preview-screen" id="previewScreen" role="link" tabindex="0" aria-label="Preview the editor — click to enter">
+                    <div class="preview-screen" id="previewScreen" aria-label="Channel live preview">
                       <div class="preview-fallback" aria-hidden="true">
                         <div class="pf-top"><i class="pf-logo"></i><i class="pf-title"></i><i class="pf-dev"></i><i class="pf-acts"></i></div>
                         <div class="pf-body">
@@ -1172,7 +1185,6 @@
                       </div>
                       <i class="pv-corner c1" aria-hidden="true"></i><i class="pv-corner c2" aria-hidden="true"></i><i class="pv-corner c3" aria-hidden="true"></i><i class="pv-corner c4" aria-hidden="true"></i>
                       <span class="pv-tag"><i></i><span id="pvTag">LIVE FEED // CH.01</span></span>
-                      <span class="pv-open-hint"><span id="pvHintText">点击进入</span><span aria-hidden="true">↗</span></span>
                       <div class="pv-progress" aria-hidden="true"></div>
                       <div class="pv-loading" id="pvLoading"><span class="bars" aria-hidden="true"><i></i><i></i><i></i></span><span id="pvLoadingText">ESTABLISHING FEED</span></div>
                     </div>
@@ -1259,7 +1271,7 @@
   const I18N_SRC = {
     portalTitle: ['首页终端', 'Home Portal', 'Portal Utama'],
     barPortal: ['首页终端', 'Home Portal', 'Portal Utama'],
-    barHint: ['悬停栏目实时预览 · 点击进入', 'Hover a channel for a live preview · Click to enter', 'Tatal saluran untuk pratonton langsung · Klik untuk masuk'],
+    barHint: ['悬停栏目实时预览 · 点击箭头进入', 'Hover a channel for a live preview · Click the arrow to enter', 'Tatal saluran untuk pratonton langsung · Klik anak panah untuk masuk'],
     barChannels: ['个栏目', 'Channels', 'Saluran'],
     kickerEst: ['首页终端 · EST. 2026', 'HOME PORTAL · EST. 2026', 'PORTAL UTAMA · EST. 2026'],
     heroLead: ['一个入口，接入所有创作终端。', 'One portal. Every creative terminal.', 'Satu portal. Semua terminal kreatif.'],
@@ -1269,7 +1281,7 @@
       "CAT's Yield Network ialah pintu masuk utama kepada terminal kreatif kami. Pratonton, pilih dan masuki saluran — daripada editor web visual dan Studio Format hingga saluran baharu yang sedang direka."
     ],
     channelsTitle: ['旗下栏目', 'Channels', 'Saluran'],
-    channelsNodes: ['NODES · 悬停预览', 'NODES · HOVER TO PREVIEW', 'NODES · TATAL UNTUK PRATONTON'],
+    channelsNodes: ['NODES · 箭头进入', 'NODES · ARROW TO ENTER', 'NODES · ANAK PANAH UNTUK MASUK'],
 
     ch1Title: ['可视化网页编辑器', 'Visual Web Editor', 'Editor Web Visual'],
     ch1Summary: ['拖拽组件、编排栏目、导出干净的 HTML。', 'Drag blocks, arrange chapters, export clean HTML.', 'Seret komponen, susun bab, eksport HTML bersih.'],
@@ -1314,14 +1326,14 @@
     tbdSpec2: ['交互形态', 'Interaction', 'Bentuk interaksi'],
     tbdSpec3: ['上线时间', 'Launch date', 'Tarikh pelancaran'],
 
-    previewOffline: ['预览暂不可用 · 点击进入', 'PREVIEW OFFLINE · CLICK TO ENTER', 'PRATONTON LUAR TALIAN · KLIK UNTUK MASUK'],
-    pvOpenHint: ['点击进入', 'OPEN CHANNEL', 'BUKA SALURAN'],
-    pvPendingHint: ['链接待接入', 'LINK PENDING', 'PAUTAN BELUM SEDIA'],
-    previewAria: ['预览「{title}」的实时画面，点击进入', 'Preview the live interface of "{title}" — click to enter', 'Pratonton antara muka langsung "{title}" — klik untuk masuk'],
-    tbdAria: ['「{title}」正在设计中，点击查看提示', '"{title}" is in design — click for details', '"{title}" sedang direka — klik untuk butiran'],
-    chAria: ['{title}，{name}，悬停预览，点击进入', '{title} — {name}. Hover to preview, click to enter.', '{title} — {name}. Tatal untuk pratonton, klik untuk masuk.'],
-    tabTitle: ['预览并进入 {title}', 'Preview and open {title}', 'Pratonton dan buka {title}'],
-    tabAria: ['进入 {title}', 'Open {title}', 'Buka {title}'],
+    previewOffline: ['预览暂不可用', 'PREVIEW OFFLINE', 'PRATONTON LUAR TALIAN'],
+    previewAria: ['「{title}」的实时预览画面', 'Live preview of "{title}"', 'Pratonton langsung "{title}"'],
+    tbdAria: ['「{title}」的待定设计画面', '"{title}" — design preview (TBD)', '"{title}" — pratonton reka bentuk (TBD)'],
+    chAria: ['{title}，{name}，悬停或点击卡片预览', '{title} — {name}. Hover or tap to preview.', '{title} — {name}. Tatal atau ketik untuk pratonton.'],
+    chGoAria: ['进入「{title}」', 'Enter "{title}"', 'Masuk "{title}"'],
+    chGoAriaTbd: ['查看「{title}」状态', 'View "{title}" status', 'Lihat status "{title}"'],
+    tabTitle: ['预览 {title}', 'Preview {title}', 'Pratonton {title}'],
+    tabAria: ['预览 {title}', 'Preview {title}', 'Pratonton {title}'],
     trCodeSuffix: ['频道链接', 'CHANNEL LINK', 'PAUTAN SALURAN'],
     trSub: ['正在进入「{title}」 · ESTABLISHING UPLINK', 'Entering "{title}" · ESTABLISHING UPLINK', 'Memasuki "{title}" · ESTABLISHING UPLINK'],
     toastLinkPending: ['入口链接预留中 · 接入后即可进入', 'Entry link slot reserved · available once connected', 'Ruang pautan masuk dikhaskan · tersedia selepas disambung'],
@@ -1373,7 +1385,7 @@
 
   /* ============================================================
    *  栏目数据（静态，三语）
-   *  url     : 点击进入的地址；留空表示「链接预留位」或「待定」，点击只提示不跳转
+   *  url     : 点击卡片箭头按钮（.ch-go）后进入的地址；留空表示「链接预留位」或「待定」，点击只提示不跳转
    *  preview : 悬停预览 iframe 的地址；留空表示暂无子网页，展示待定设计画面
    *  子页面与首页同目录部署，故均为相对路径（若改为独立站点，替换为完整 URL 即可）
    * ============================================================ */
@@ -1386,7 +1398,7 @@
     },
     {
       code: 'CH.02', name: 'FORMAT STUDIO', status: 'ONLINE', meta: 'DOC APP / FORMAT STUDIO',
-      // ↓ 预留链接位：取消下行注释即启用「点击进入」（或替换为线上地址）
+      // ↓ 预留链接位：取消下行注释即启用箭头进入（或替换为线上地址）
       // url: 'homepage_formatstudio.html',
       url: 'https://catsyieldnetwork.github.io/CYNWeb1/homepage_formatstudio.html',
       preview: 'homepage_formatstudio.html',
@@ -1635,12 +1647,11 @@
     CHANNELS.forEach((ch, i) => {
       const loc = chLocalized(ch);
 
-      const a = document.createElement('a');
-      a.className = 'channel' + (ch.tbd ? ' is-tbd' : '') + (ch.pending ? ' is-pending' : '');
-      a.href = ch.url || '#';
-      a.dataset.channelIndex = String(i);
-      a.setAttribute('role', 'listitem');
-      a.setAttribute('aria-label', fill(t('chAria'), { title: loc.title, name: ch.name }));
+      const card = document.createElement('div');
+      card.className = 'channel' + (ch.tbd ? ' is-tbd' : '') + (ch.pending ? ' is-pending' : '');
+      card.dataset.channelIndex = String(i);
+      card.setAttribute('role', 'listitem');
+      card.setAttribute('aria-label', fill(t('chAria'), { title: loc.title, name: ch.name }));
 
       const idx = el('span', 'ch-idx');
       idx.appendChild(el('small', '', '/ CH'));
@@ -1658,22 +1669,28 @@
       body.appendChild(el('span', 'ch-title', loc.title));
       body.appendChild(el('span', 'ch-summary', loc.summary));
 
-      const go = el('span', 'ch-go');
-      go.setAttribute('aria-hidden', 'true');
-      go.innerHTML = icon(ch.tbd ? 'clock' : 'arrowUpRight', 16);
+      const goLabel = fill(t(ch.tbd ? 'chGoAriaTbd' : 'chGoAria'), { title: loc.title });
+      const go = document.createElement('button');
+      go.type = 'button';
+      go.className = 'ch-go';
+      go.title = goLabel;
+      go.setAttribute('aria-label', goLabel);
+      go.innerHTML = icon(ch.tbd ? 'clock' : 'arrowUpRight', 18);
 
-      a.appendChild(idx); a.appendChild(body); a.appendChild(go);
-      a.addEventListener('mouseenter', () => activateChannel(i, { hot: true, scan: true }));
-      a.addEventListener('focus', () => activateChannel(i, { hot: true, scan: true }));
-      a.addEventListener('click', e => {
+      card.appendChild(idx); card.appendChild(body); card.appendChild(go);
+      card.addEventListener('mouseenter', () => activateChannel(i, { hot: true, scan: true }));
+      // 点击卡片任意非箭头区域：仅切换预览，不跳转
+      card.addEventListener('click', e => {
+        if (e.target && e.target.closest && e.target.closest('.ch-go')) return;
+        activateChannel(i, { hot: true, scan: true });
+      });
+      // 唯一跳转入口：箭头按钮
+      go.addEventListener('click', e => {
         e.preventDefault();
-        if (ch.url && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey)) {
-          window.open(ch.url, '_blank', 'noopener');
-          return;
-        }
+        e.stopPropagation();
         navigateToChannel(ch);
       });
-      dom.channelList.appendChild(a);
+      dom.channelList.appendChild(card);
 
       const tab = document.createElement('button');
       tab.type = 'button';
@@ -1685,7 +1702,8 @@
       tab.appendChild(document.createTextNode(' // ' + ch.code.replace(/^CH\.?/i, 'CH.')));
       tab.addEventListener('mouseenter', () => activateChannel(i, { hot: true, scan: true }));
       tab.addEventListener('focus', () => activateChannel(i, { hot: true, scan: true }));
-      tab.addEventListener('click', () => navigateToChannel(ch));
+      // tab 仅用于切换预览，不触发跳转
+      tab.addEventListener('click', () => activateChannel(i, { hot: true, scan: true }));
       dom.monTabs.appendChild(tab);
     });
 
@@ -1716,7 +1734,6 @@
     setText('monName', ch.name);
     setText('monFormat', ch.preview ? 'IFRAME · 1440×900' : 'TBD · IN DESIGN');
     setText('pvTag', (ch.tbd ? 'TBD' : 'LIVE FEED') + ' // ' + ch.code);
-    setText('pvHintText', t(ch.url ? 'pvOpenHint' : 'pvPendingHint'));
     setText('monInfoTitle', loc.title);
     setText('monInfoMeta', ch.meta);
     setText('monInfoDesc', loc.description);
@@ -2076,12 +2093,7 @@
     dom.channelList.addEventListener('mouseleave', () => dom.monitor.classList.remove('is-hot'));
     dom.monTabs.addEventListener('mouseleave', () => dom.monitor.classList.remove('is-hot'));
 
-    // 预览画面：点击 / 回车 / 空格进入当前栏目
-    const openActive = () => navigateToChannel(CHANNELS[state.activeIndex] || CHANNELS[0]);
-    dom.previewScreen.addEventListener('click', openActive);
-    dom.previewScreen.addEventListener('keydown', e => {
-      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openActive(); }
-    });
+    // 预览画面仅作展示，不响应点击 / 键盘跳转；跳转只由栏目卡片的箭头按钮触发
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && dom.settingsModal.classList.contains('open')) closeSettings();
