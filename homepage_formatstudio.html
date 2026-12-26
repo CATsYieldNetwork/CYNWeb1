@@ -1024,8 +1024,13 @@
     transition: outline-color .12s;
     -webkit-user-select: none;
     user-select: none;
+    -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
   }
-  .tb:hover { outline-color: rgba(47, 111, 237, .45); }
+  @media (hover: hover) {
+    .tb:hover { outline-color: rgba(47, 111, 237, .45); }
+  }
+  .tb.is-dragging { cursor: grabbing; }
   .tb.is-selected, .tb.is-editing { outline: 1.5px solid #2f6fed; }
   .tb.is-editing { cursor: text; -webkit-user-select: text; user-select: text; }
   .tb-text {
@@ -1063,7 +1068,11 @@
     background: #ffffff;
     border: 1.5px solid #2f6fed;
     touch-action: none;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
   }
+  .tb-handle::before { content: ''; position: absolute; }
   .tb-handle.h-w { right: -5px; top: 50%; width: 9px; height: 18px; margin-top: -9px; cursor: ew-resize; }
   .tb-handle.h-s { right: -5px; bottom: -5px; width: 10px; height: 10px; cursor: nwse-resize; }
   .tb-actions {
@@ -1077,7 +1086,9 @@
   }
   .tb.is-selected .tb-handle { display: block; }
   .tb.is-selected .tb-actions { display: flex; }
-  .tb.is-editing .tb-handle, .tb.is-editing .tb-actions { display: none; }
+  /* 编辑态仅保留操作条（完成 / 移动 / 复制 / 删除），缩放控制点隐藏避免挡住文字 */
+  .tb.is-editing .tb-handle { display: none; }
+  .tb.actions-below .tb-actions { bottom: auto; top: calc(100% + 6px); }
   .tb-act {
     display: inline-flex;
     align-items: center;
@@ -1095,9 +1106,21 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, .16);
     white-space: nowrap;
     line-height: 1;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
   }
+  .tb-act[data-act="move"] { cursor: grab; touch-action: none; }
+  .tb-act[data-act="move"]:active { cursor: grabbing; }
   .tb-act:hover { border-color: #2f6fed; color: #2f6fed; }
   .tb-act[data-act="del"]:hover { border-color: #d92d20; color: #d92d20; }
+
+  /* 拖动 / 缩放进行中：禁止页面滚动、选字与长按菜单 */
+  body.tb-dragging, body.tb-dragging * {
+    -webkit-user-select: none !important;
+    user-select: none !important;
+    -webkit-touch-callout: none !important;
+  }
+  body.tb-dragging .canvas-scroll { overscroll-behavior: contain; }
 
   .pdf-page-meta {
     display: flex;
@@ -1373,11 +1396,15 @@
     .pdf-tb-hint { display: none; }
     .pdf-page-meta { font-size: 8px; letter-spacing: .1em; }
     .tb:not(.is-editing) { touch-action: none; }
-    .tb-actions { bottom: calc(100% + 7px); gap: 6px; }
-    .tb-act { height: 32px; padding: 0 10px; font-size: 12.5px; gap: 4px; }
-    .tb-act svg { width: 14px; height: 14px; }
-    .tb-handle.h-w { width: 13px; height: 28px; right: -8px; margin-top: -14px; border-width: 2px; }
-    .tb-handle.h-s { width: 18px; height: 18px; right: -9px; bottom: -9px; border-width: 2px; }
+    .tb-actions { bottom: calc(100% + 8px); gap: 6px; }
+    .tb.actions-below .tb-actions { bottom: auto; top: calc(100% + 8px); }
+    .tb-act { height: 38px; padding: 0 10px; font-size: 12.5px; gap: 4px; border-radius: 3px; }
+    .tb-act svg { width: 15px; height: 15px; }
+    .tb-handle.h-w { left: 0; right: auto; top: 50%; width: 8px; height: 34px; margin-top: -17px; border-width: 2px; border-radius: 4px; background: rgba(255,255,255,.92); }
+    .tb-handle.h-w::before { left: -10px; right: -18px; top: -8px; bottom: -8px; }
+    .tb-handle.h-s { left: auto; right: 2px; bottom: 2px; width: 24px; height: 24px; border-width: 2.5px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 5px rgba(0,0,0,.28); }
+    .tb-handle.h-s::before { inset: -10px; border-radius: 50%; }
+    .tb-handle.h-s::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -5px 0 0 -5px; border-right: 2px solid #2f6fed; border-bottom: 2px solid #2f6fed; }
 
     /* 弹窗与提示 */
     .modal-mask { padding: 12px; }
@@ -1439,10 +1466,15 @@
     .fmt-tile { min-height: 52px; padding: 10px; }
     .lang-option, .theme-option { padding: 12px; }
     .tb:not(.is-editing) { touch-action: none; }
-    .tb-actions { bottom: calc(100% + 7px); gap: 6px; }
-    .tb-act { height: 32px; padding: 0 10px; font-size: 12.5px; }
-    .tb-handle.h-w { width: 13px; height: 28px; right: -8px; margin-top: -14px; border-width: 2px; }
-    .tb-handle.h-s { width: 18px; height: 18px; right: -9px; bottom: -9px; border-width: 2px; }
+    .tb-actions { bottom: calc(100% + 8px); gap: 6px; }
+    .tb.actions-below .tb-actions { bottom: auto; top: calc(100% + 8px); }
+    .tb-act { height: 38px; padding: 0 10px; font-size: 12.5px; gap: 4px; border-radius: 3px; }
+    .tb-act svg { width: 15px; height: 15px; }
+    .tb-handle.h-w { left: 0; right: auto; top: 50%; width: 8px; height: 34px; margin-top: -17px; border-width: 2px; border-radius: 4px; background: rgba(255,255,255,.92); }
+    .tb-handle.h-w::before { left: -10px; right: -18px; top: -8px; bottom: -8px; }
+    .tb-handle.h-s { left: auto; right: 2px; bottom: 2px; width: 24px; height: 24px; border-width: 2.5px; border-radius: 50%; background: #ffffff; box-shadow: 0 1px 5px rgba(0,0,0,.28); }
+    .tb-handle.h-s::before { inset: -10px; border-radius: 50%; }
+    .tb-handle.h-s::after { content: ''; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px; margin: -5px 0 0 -5px; border-right: 2px solid #2f6fed; border-bottom: 2px solid #2f6fed; }
   }
 
   /* ============ 手机横屏（高度很小） ============ */
@@ -1768,6 +1800,8 @@
     tbDuplicate: ['复制', 'Duplicate', 'Pendua'],
     tbDelete: ['删除', 'Delete', 'Padam'],
     tbEdit: ['编辑', 'Edit', 'Edit'],
+    tbDone: ['完成', 'Done', 'Selesai'],
+    tbMove: ['移动', 'Move', 'Alih'],
     tbResizeW: ['拖动调整宽度', 'Drag to resize width', 'Seret untuk ubah lebar'],
     tbResizeS: ['拖动缩放字号', 'Drag to scale text', 'Seret untuk skala teks'],
     pdfToolsTitle: ['PDF 添加文本', 'Add Text to PDF', 'Tambah Teks pada PDF'],
@@ -1935,6 +1969,7 @@
     trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/><path d="M10 11v6M14 11v6"/>',
     copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/>',
     edit: '<path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+    move: '<path d="M12 3v18M3 12h18"/><path d="M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3"/>',
     alert: '<circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/>',
     undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>',
     redo: '<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/>',
@@ -4935,6 +4970,8 @@
   let savedRange = null;
   let tbDrag = null;
   let lastTbPtrUp = 0;
+  let lastTap = { id: null, t: 0 };
+  let actPtrGuard = 0;
   const BOX_DEFAULT_SIZE = 14;
   const BOX_DEFAULT_COLOR = '#111111';
 
@@ -5732,6 +5769,12 @@
     wrap.appendChild(hs);
 
     const acts = el('div', 'tb-actions');
+    const move = document.createElement('button');
+    move.type = 'button';
+    move.className = 'tb-act';
+    move.dataset.act = 'move';
+    move.title = t('tbMove');
+    move.innerHTML = icon('move', 12) + '<span>' + escapeHTML(t('tbMove')) + '</span>';
     const edit = document.createElement('button');
     edit.type = 'button';
     edit.className = 'tb-act';
@@ -5750,11 +5793,45 @@
     del.dataset.act = 'del';
     del.title = t('tbDelete');
     del.innerHTML = icon('trash', 12) + '<span>' + escapeHTML(t('tbDelete')) + '</span>';
+    acts.appendChild(move);
     acts.appendChild(edit);
     acts.appendChild(dup);
     acts.appendChild(del);
     wrap.appendChild(acts);
     return wrap;
+  }
+
+  function syncBoxActionUI(wrap) {
+    if (!wrap) return;
+    const btn = wrap.querySelector('.tb-act[data-act="edit"]');
+    if (!btn) return;
+    const editing = wrap.dataset.editing === '1';
+    btn.title = t(editing ? 'tbDone' : 'tbEdit');
+    btn.innerHTML = icon(editing ? 'check' : 'edit', 12) + '<span>' + escapeHTML(t(editing ? 'tbDone' : 'tbEdit')) + '</span>';
+  }
+
+  /* 操作条自适应：水平方向夹在页面内，垂直方向避开盒子与缩放控制点（小盒子自动留更大间距） */
+  function positionBoxActions(wrap, a) {
+    const acts = wrap.querySelector('.tb-actions');
+    if (!acts) return;
+    const pageEl = wrap.closest('.pdf-page');
+    const pw = pageEl ? pageEl.clientWidth : 0;
+    const ph = pageEl ? pageEl.clientHeight : 0;
+    if (!pw || !ph) return;
+    const aw = acts.offsetWidth || 0, ah = acts.offsetHeight || 0;
+    if (!aw || !ah) return;
+    const boxLeft = a.x * pw, boxRight = (a.x + a.w) * pw;
+    const boxTop = a.y * ph, boxH = wrap.offsetHeight || 0;
+    const coarse = !!(window.matchMedia && (window.matchMedia('(any-pointer: coarse)').matches || window.matchMedia('(max-width: 1024px)').matches));
+    // 粗指针下宽度手柄比单行盒子更高，操作条需再上移，避免压住手柄热区
+    const gap = coarse ? Math.max(8, Math.min(30, Math.ceil(Math.max(0, (34 - boxH) / 2) + 17))) : 6;
+    const pageX = Math.max(2, Math.min(Math.max(2, pw - aw - 2), boxRight + 1 - aw));
+    acts.style.left = Math.round(pageX - boxLeft) + 'px';
+    acts.style.right = 'auto';
+    const below = boxTop < ah + gap + 2;
+    acts.style.top = Math.round(below ? boxH + gap : -ah - gap) + 'px';
+    acts.style.bottom = 'auto';
+    wrap.classList.toggle('actions-below', below);
   }
 
   function renderPdfOverlays() {
@@ -5779,7 +5856,7 @@
       const sel = selId != null && id === selId;
       wrap.classList.toggle('is-selected', sel);
       const a = sel ? findBox(id) : null;
-      wrap.classList.toggle('actions-left', !!(sel && a && a.x < 0.38));
+      if (sel && a) positionBoxActions(wrap, a);
     });
   }
 
@@ -5799,7 +5876,14 @@
     if (txt) {
       txt.setAttribute('contenteditable', 'false');
       if (document.activeElement === txt) txt.blur();
+      try {
+        const sel = window.getSelection();
+        if (sel && sel.rangeCount && txt.contains(sel.anchorNode)) sel.removeAllRanges();
+      } catch (e) {}
     }
+    syncBoxActionUI(wrap);
+    const a2 = a || findBox(id);
+    if (a2) positionBoxActions(wrap, a2);
   }
 
   function exitEditAllExcept(exceptId) {
@@ -5832,6 +5916,9 @@
     if (!wrap || !txt) return;
     wrap.dataset.editing = '1';
     wrap.classList.add('is-editing');
+    syncBoxActionUI(wrap);
+    const box = findBox(id);
+    if (box) positionBoxActions(wrap, box);
     txt.setAttribute('contenteditable', 'true');
     txt.focus({ preventScroll: true });
     try {
@@ -5952,12 +6039,35 @@
     toast(t('toastTbDel'));
   }
 
-  /* ---------- 指针交互：拖动 / 调整宽度 / 缩放 ---------- */
+  /* ---------- 指针交互：拖动 / 调整宽度 / 缩放（鼠标 + 触屏统一） ---------- */
+  function preventTouchScroll(e) {
+    if (tbDrag && e.cancelable) e.preventDefault();
+  }
+
+  function beginTbDrag(e, data) {
+    tbDrag = data;
+    data.pointerId = e.pointerId;
+    data.moved = false;
+    data.target = e.target;
+    try { if (e.target.setPointerCapture) e.target.setPointerCapture(e.pointerId); } catch (err) {}
+    document.body.classList.add('tb-dragging');
+    window.addEventListener('pointermove', onTbPointerMove, { passive: false });
+    window.addEventListener('pointerup', onTbPointerUp);
+    window.addEventListener('pointercancel', onTbPointerUp);
+    window.addEventListener('touchmove', preventTouchScroll, { passive: false });
+  }
+
   function onTbPointerDown(e) {
     const pdf = state.pdf;
     if (!pdf || !pdf.rendered) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (e.target.closest('.tb-act')) return;
+    const actBtn = e.target.closest ? e.target.closest('.tb-act') : null;
+    if (actBtn && actBtn.dataset.act !== 'move') {
+      // 防止按钮按下时抢走焦点导致编辑态提前退出（“完成”点击前就 focusout）
+      actPtrGuard = Date.now();
+      if (e.cancelable) e.preventDefault();
+      return;
+    }
     const wrap = e.target.closest('.tb');
     if (!wrap) return;
     const id = parseInt(wrap.dataset.id, 10);
@@ -5967,46 +6077,59 @@
     const pageEl = wrap.closest('.pdf-page');
     if (!pageEl) return;
     const rect = pageEl.getBoundingClientRect();
+    const editing = wrap.dataset.editing === '1';
 
-    if (handle) {
-      e.preventDefault();
+    if (handle || actBtn) {
+      // 缩放手柄 或 操作条上的“移动”按钮
+      if (e.cancelable) e.preventDefault();
       e.stopPropagation();
+      if (editing) exitEdit(id);
       exitEditAllExcept(null);
       if (pdf.selectedId !== id) selectBox(id);
-      tbDrag = {
-        mode: handle.dataset.h === 'w' ? 'w' : 's',
-        id: id, a: a, wrap: wrap, rect: rect,
+      let mode = 'move', fromLeft = false;
+      if (handle) {
+        if (handle.dataset.h === 'w') {
+          mode = 'w';
+          const hr = handle.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+          fromLeft = (hr.left + hr.width / 2) < (wr.left + wr.width / 2);
+        } else mode = 's';
+      }
+      beginTbDrag(e, {
+        mode: mode, fromLeft: fromLeft, id: id, a: a, wrap: wrap, rect: rect,
         startX: e.clientX, startY: e.clientY,
-        startW: a.w, startSize: a.size
-      };
-      window.addEventListener('pointermove', onTbPointerMove);
-      window.addEventListener('pointerup', onTbPointerUp);
-      window.addEventListener('pointercancel', onTbPointerUp);
+        startXr: a.x, startYr: a.y, startW: a.w, startSize: a.size,
+        pointerType: e.pointerType || ''
+      });
       return;
     }
 
-    if (wrap.dataset.editing === '1') return;   // 内框编辑文本，交给原生光标/选区
+    if (editing) return;   // 编辑态内：交给原生光标 / 选区
 
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
+    e.stopPropagation();
     exitEditAllExcept(null);
     if (pdf.selectedId !== id) selectBox(id);
-    tbDrag = {
+    beginTbDrag(e, {
       mode: 'move', id: id, a: a, wrap: wrap, rect: rect,
       startX: e.clientX, startY: e.clientY,
-      startXr: a.x, startYr: a.y
-    };
-    window.addEventListener('pointermove', onTbPointerMove);
-    window.addEventListener('pointerup', onTbPointerUp);
-    window.addEventListener('pointercancel', onTbPointerUp);
+      startXr: a.x, startYr: a.y, startW: a.w, startSize: a.size,
+      pointerType: e.pointerType || ''
+    });
   }
 
   function onTbPointerMove(e) {
     if (!tbDrag) return;
+    if (tbDrag.pointerId != null && e.pointerId != null && e.pointerId !== tbDrag.pointerId) return;
     const d = tbDrag, a = d.a, wrap = d.wrap;
     if (!wrap.isConnected) return;
+    if (e.cancelable) e.preventDefault();
     const rect = d.rect;
     const dx = e.clientX - d.startX;
     const dy = e.clientY - d.startY;
+    if (!d.moved && Math.abs(dx) + Math.abs(dy) > 3) {
+      d.moved = true;
+      wrap.classList.add('is-dragging');
+    }
     if (d.mode === 'move') {
       const nx = Math.max(0, Math.min(0.98 - a.w, d.startXr + dx / rect.width));
       const ny = Math.max(0, Math.min(0.94, d.startYr + dy / rect.height));
@@ -6014,29 +6137,60 @@
       a.y = +ny.toFixed(4);
       wrap.style.left = (a.x * 100).toFixed(3) + '%';
       wrap.style.top = (a.y * 100).toFixed(3) + '%';
-      wrap.classList.toggle('actions-left', a.x < 0.38);
+      positionBoxActions(wrap, a);
     } else if (d.mode === 'w') {
-      const nw = Math.max(0.08, Math.min(0.98 - a.x, d.startW + dx / rect.width));
-      a.w = +nw.toFixed(4);
-      wrap.style.width = (a.w * 100).toFixed(3) + '%';
+      if (d.fromLeft) {
+        // 左手柄：右边缘固定，向左拖变宽
+        const rightEdge = d.startXr + d.startW;
+        const nw = Math.max(0.08, Math.min(rightEdge, d.startW - dx / rect.width));
+        a.w = +nw.toFixed(4);
+        a.x = +(rightEdge - nw).toFixed(4);
+        wrap.style.width = (a.w * 100).toFixed(3) + '%';
+        wrap.style.left = (a.x * 100).toFixed(3) + '%';
+      } else {
+        const nw = Math.max(0.08, Math.min(0.98 - a.x, d.startW + dx / rect.width));
+        a.w = +nw.toFixed(4);
+        wrap.style.width = (a.w * 100).toFixed(3) + '%';
+      }
+      positionBoxActions(wrap, a);
     } else {
-      let ns = Math.max(0.4, Math.min(4, 1 + dx / (d.startW * rect.width)));
+      // 等比缩放：水平 + 垂直（斜向拖动更跟手），宽度与字号同步
+      const basePx = Math.max(30, d.startW * rect.width);
+      let ns = 1 + (dx + dy * 0.45) / basePx;
+      ns = Math.max(0.4, Math.min(4, ns));
       let nw = d.startW * ns;
       const maxW = 0.98 - a.x;
-      if (nw > maxW) { nw = maxW; ns = nw / d.startW; }
+      if (nw > maxW) { nw = maxW; ns = Math.max(0.4, nw / d.startW); }
       a.w = +nw.toFixed(4);
       a.size = Math.max(6, Math.min(96, +(d.startSize * ns).toFixed(2)));
       wrap.style.width = (a.w * 100).toFixed(3) + '%';
       wrap.style.setProperty('--tb-size', a.size);
+      positionBoxActions(wrap, a);
     }
   }
 
-  function onTbPointerUp() {
+  function onTbPointerUp(e) {
+    if (!tbDrag) return;
+    if (e && tbDrag.pointerId != null && e.pointerId != null && e.pointerId !== tbDrag.pointerId) return;
+    const d = tbDrag;
     tbDrag = null;
     lastTbPtrUp = Date.now();
+    try { if (d.target && d.target.releasePointerCapture && d.pointerId != null) d.target.releasePointerCapture(d.pointerId); } catch (err) {}
+    if (d.wrap) d.wrap.classList.remove('is-dragging');
+    document.body.classList.remove('tb-dragging');
     window.removeEventListener('pointermove', onTbPointerMove);
     window.removeEventListener('pointerup', onTbPointerUp);
     window.removeEventListener('pointercancel', onTbPointerUp);
+    window.removeEventListener('touchmove', preventTouchScroll);
+    if (e && e.type === 'pointerup' && !d.moved && (d.pointerType || '').toLowerCase() === 'touch') {
+      const now = Date.now();
+      if (lastTap.id === d.id && now - lastTap.t < 380 && d.wrap) {
+        lastTap = { id: null, t: 0 };
+        enterEdit(d.id);
+      } else {
+        lastTap = { id: d.id, t: now };
+      }
+    }
   }
 
   /* ---------- 文本框编辑 / 右侧内容联动 ---------- */
@@ -6055,6 +6209,7 @@
   function onTbFocusOut(e) {
     const txt = e.target.closest ? e.target.closest('.tb-text') : null;
     if (!txt) return;
+    if (Date.now() - actPtrGuard < 500) return;   // 正在点操作条按钮（如“完成”）
     const wrap = txt.closest('.tb');
     if (wrap && wrap.dataset.editing === '1') exitEdit(parseInt(wrap.dataset.id, 10));
   }
@@ -6264,6 +6419,9 @@
         if (Math.abs(want - cur) > 24) {
           state.pdf.rendered = false;
           renderPdfPages();
+        } else if (state.pdf.selectedId != null) {
+          const sw = findTbEl(state.pdf.selectedId), sa = findBox(state.pdf.selectedId);
+          if (sw && sa) positionBoxActions(sw, sa);
         }
       }, 260);
     });
@@ -6431,8 +6589,11 @@
       const wrap = btn.closest('.tb');
       if (!wrap) return;
       const id = parseInt(wrap.dataset.id, 10);
-      if (btn.dataset.act === 'edit') enterEdit(id);
-      else if (btn.dataset.act === 'dup') duplicateBox(id);
+      if (btn.dataset.act === 'move') return;
+      if (btn.dataset.act === 'edit') {
+        if (wrap.dataset.editing === '1') exitEdit(id);
+        else enterEdit(id);
+      } else if (btn.dataset.act === 'dup') duplicateBox(id);
       else if (btn.dataset.act === 'del') deleteBox(id);
     });
     dom.pdfPages.addEventListener('input', onTbInput);
