@@ -4159,7 +4159,7 @@
 
   function defaultPage() {
     return {
-      title: '我的网页',
+      title: 'WebCraft 组件指南',
       backgroundColor: '#f7f7f7',
       maxWidth: '980px',
       padding: '64px 32px',
@@ -4187,49 +4187,135 @@
   }
 
   function defaultTree() {
-    const hero = makeNode('container', {}, {
+    /* 示例页面模板「WebCraft 组件指南」：用上且仅用全部 15 种内置组件
+       标题 / 段落 / 徽章 / 引用 / 列表 / 按钮 / 图片 / 输入框 / 分割线
+       容器 / 行布局 / 卡片 / 间距 / 搜索 / 栏目 */
+    const ghostBtn = {
+      backgroundColor: '#ffffff', color: '#1e293b', border: '1px solid #dbe1ec',
+      boxShadow: '0 2px 8px rgba(15,23,42,.05)'
+    };
+    const smallTag = { padding: '4px 10px', fontSize: '12px', alignSelf: 'flex-start' };
+    const cardHeading = { fontSize: '19px', margin: '2px 0 0', letterSpacing: '-0.01em', color: '#0f172a' };
+    const cardText = { fontSize: '14px', color: '#64748b', margin: '0', lineHeight: '1.65' };
+    const cardList = { fontSize: '13.5px', lineHeight: '1.85', color: '#475569', margin: '0', paddingLeft: '20px' };
+    const sectionHeading = { fontSize: '30px', margin: '0 0 10px' };
+
+    // 栏目与跳转目标先建好，按钮的 targetId 指向对应组件
+    const chStart = makeNode('chapter', { title: '开始', pinned: false }, { margin: '0' });
+    const chOverview = makeNode('chapter', { title: '组件总览', pinned: false }, { margin: '0' });
+    const chForm = makeNode('chapter', { title: '表单与交互', pinned: false }, { margin: '0' });
+    const hOverview = makeNode('heading', { text: '全部 15 种内置组件', level: 2 }, sectionHeading);
+    const hForm = makeNode('heading', { text: '订阅与反馈', level: 2 }, sectionHeading);
+
+    // 订阅表单卡片（第一章「订阅更新」按钮的跳转目标）
+    const formCard = makeNode('container', {}, {
+      backgroundColor: '#ffffff', border: '1px solid #e7eaf3', borderRadius: '16px',
+      padding: '26px', gap: '12px', maxWidth: '560px', boxShadow: '0 4px 16px rgba(15,23,42,.04)'
+    }, [
+      makeNode('badge', { text: '订阅' }, { backgroundColor: '#eef0ff', color: '#5b4bdb', ...smallTag }),
+      makeNode('heading', { text: '订阅产品更新', level: 3 }, { fontSize: '21px', margin: '2px 0 0' }),
+      makeNode('text', { text: '每月一封，只发有价值的内容，随时可以退订。' }, { fontSize: '14px', color: '#64748b', margin: '0' }),
+      makeNode('row', {}, { gap: '10px', alignItems: 'center', marginTop: '6px', flexWrap: 'wrap' }, [
+        makeNode('input', { placeholder: '请输入邮箱地址' }, { flex: '1 1 220px', width: 'auto', minWidth: '0' }),
+        makeNode('button', { text: '立即订阅', href: '#' }, { whiteSpace: 'nowrap' })
+      ]),
+      makeNode('divider', {}, { margin: '14px 0 0' }),
+      makeNode('text', { text: '我们不会发送垃圾邮件，你可以随时退订。' }, { fontSize: '12.5px', color: '#94a3b8', margin: '0' })
+    ]);
+
+    // ---------- 第一章 · 开始：徽章、标题、段落、行布局、按钮、容器、搜索 ----------
+    const startHero = makeNode('container', {}, {
       alignItems: 'center', gap: '18px', padding: '8px 0 0', textAlign: 'center'
     }, [
-      makeNode('badge', { text: '可视化网页编辑器' }, {
+      makeNode('badge', { text: 'WEBCRAFT · 组件指南' }, {
         backgroundColor: '#ffffff', color: '#5b4bdb', border: '1px solid #e0e4f5',
         boxShadow: '0 2px 8px rgba(15,23,42,.04)'
       }),
-      makeNode('heading', { text: '用拖拽，构建你的网页', level: 2 }, {
-        fontSize: '52px', lineHeight: '1.12', letterSpacing: '-0.03em', color: '#0b1220', margin: '0'
+      makeNode('heading', { text: '用组件，拼出你的网页', level: 1 }, {
+        fontSize: '44px', lineHeight: '1.15', letterSpacing: '-0.03em', color: '#0b1220', margin: '0'
       }),
       makeNode('text', {
-        text: '不需要写代码。从左侧拖入组件，双击直接编辑文字，\n在右侧面板调整样式，完成后一键导出干净的 HTML。'
+        text: '这份示例页用上了全部 15 种内置组件：从左侧拖入新组件，双击文字即可修改，右侧面板调整样式，完成后一键导出干净的 HTML。'
       }, {
-        fontSize: '17.5px', color: '#5b6478', maxWidth: '600px', margin: '0'
+        fontSize: '17px', color: '#5b6478', maxWidth: '540px', margin: '0', lineHeight: '1.7'
       }),
       makeNode('row', {}, { justifyContent: 'center', gap: '12px', marginTop: '6px', flexWrap: 'wrap' }, [
-        makeNode('button', { text: '开始设计', href: '#' }, {}),
-        makeNode('button', { text: '查看组件', href: '#' }, {
-          backgroundColor: '#ffffff', color: '#1e293b', border: '1px solid #dbe1ec',
-          boxShadow: '0 2px 8px rgba(15,23,42,.05)'
-        })
+        makeNode('button', { text: '浏览组件总览', href: '#', targetId: hOverview.id }),
+        makeNode('button', { text: '订阅更新', href: '#', targetId: formCard.id }, ghostBtn)
       ])
     ]);
+    chStart.children = [
+      startHero,
+      makeNode('search', { placeholder: '搜索本指南内容…', buttonText: '搜索', mode: 'global' }, { margin: '30px 0 0' }),
+      makeNode('text', {
+        text: '支持切换「全局 / 当前栏目」两种搜索范围，按 Enter 直接跳到第一个匹配。'
+      }, { fontSize: '12.5px', color: '#94a3b8', margin: '10px 0 0' })
+    ];
 
-    const cards = makeNode('row', {}, { marginTop: '44px', gap: '16px', alignItems: 'stretch' }, [
-      makeNode('card', {}, { flex: '1 1 240px', gap: '10px' }, [
-        makeNode('badge', { text: '01' }, { backgroundColor: '#eef0ff', color: '#5b4bdb', padding: '4px 10px', fontSize: '12px' }),
-        makeNode('heading', { text: '自由拖拽', level: 3 }, { fontSize: '19px', margin: '2px 0 0', letterSpacing: '-0.01em', color: '#0f172a' }),
-        makeNode('text', { text: '组件可在画布中任意排序与嵌套，插入位置实时提示。' }, { fontSize: '14px', color: '#64748b', margin: '0', lineHeight: '1.65' })
+    // ---------- 第二章 · 组件总览：卡片、列表、间距、分割线、引用、图片 ----------
+    chOverview.children = [
+      hOverview,
+      makeNode('text', {
+        text: '文字、基础、布局与导航四类组件可以自由嵌套。下面三张卡片概括了它们的分工，页面其余部分则是这些组件的实际用法。'
+      }, { margin: '0 0 18px' }),
+      makeNode('row', {}, { gap: '16px', alignItems: 'stretch', margin: '4px 0 0' }, [
+        makeNode('card', {}, { flex: '1 1 200px', gap: '10px' }, [
+          makeNode('badge', { text: '01 · 文字' }, { backgroundColor: '#eef0ff', color: '#5b4bdb', ...smallTag }),
+          makeNode('heading', { text: '文字排版', level: 3 }, cardHeading),
+          makeNode('text', { text: '标题、段落、徽章、引用与列表，覆盖常见的文档表达。' }, cardText),
+          makeNode('list', { items: ['标题 H1–H3', '段落与徽章', '引用与列表'] }, cardList)
+        ]),
+        makeNode('card', {}, { flex: '1 1 200px', gap: '10px' }, [
+          makeNode('badge', { text: '02 · 基础' }, { backgroundColor: '#e8f7f1', color: '#0f9b6c', ...smallTag }),
+          makeNode('heading', { text: '基础控件', level: 3 }, cardHeading),
+          makeNode('text', { text: '按钮、图片、输入框与分割线，满足主要的展示与交互。' }, cardText),
+          makeNode('list', { items: ['按钮（可绑定跳转）', '图片与分割线', '输入框'] }, cardList)
+        ]),
+        makeNode('card', {}, { flex: '1 1 200px', gap: '10px' }, [
+          makeNode('badge', { text: '03 · 布局' }, { backgroundColor: '#fef1e6', color: '#c26a15', ...smallTag }),
+          makeNode('heading', { text: '布局容器', level: 3 }, cardHeading),
+          makeNode('text', { text: '容器、行布局、卡片与间距，自由组合页面骨架。' }, cardText),
+          makeNode('list', { items: ['容器与行布局', '卡片与间距', '可折叠容器'] }, cardList)
+        ])
       ]),
-      makeNode('card', {}, { flex: '1 1 240px', gap: '10px' }, [
-        makeNode('badge', { text: '02' }, { backgroundColor: '#e8f7f1', color: '#0f9b6c', padding: '4px 10px', fontSize: '12px' }),
-        makeNode('heading', { text: '实时样式', level: 3 }, { fontSize: '19px', margin: '2px 0 0', letterSpacing: '-0.01em', color: '#0f172a' }),
-        makeNode('text', { text: '颜色、字号、间距、圆角、阴影，所见即所得。' }, { fontSize: '14px', color: '#64748b', margin: '0', lineHeight: '1.65' })
-      ]),
-      makeNode('card', {}, { flex: '1 1 240px', gap: '10px' }, [
-        makeNode('badge', { text: '03' }, { backgroundColor: '#fef1e6', color: '#c26a15', padding: '4px 10px', fontSize: '12px' }),
-        makeNode('heading', { text: '一键导出', level: 3 }, { fontSize: '19px', margin: '2px 0 0', letterSpacing: '-0.01em', color: '#0f172a' }),
-        makeNode('text', { text: '生成结构清晰的 HTML 源码，可直接部署上线。' }, { fontSize: '14px', color: '#64748b', margin: '0', lineHeight: '1.65' })
+      makeNode('spacer', {}, { height: '30px' }),
+      makeNode('divider', {}, { margin: '0 0 22px' }),
+      makeNode('quote', { text: '好的设计是尽可能少的设计。' }, { fontSize: '17px', margin: '0' }),
+      makeNode('text', { text: '—— Dieter Rams' }, { fontSize: '13px', color: '#94a3b8', margin: '6px 0 0' }),
+      makeNode('spacer', {}, { height: '24px' }),
+      makeNode('image', { alt: '组件示意封面' }, { borderRadius: '16px', boxShadow: '0 12px 32px rgba(15,23,42,.12)' }),
+      makeNode('text', { text: '图片组件 · 在右侧面板把图片地址替换成你自己的图片' }, { fontSize: '12.5px', color: '#94a3b8', margin: '10px 0 0', textAlign: 'center' })
+    ];
+
+    // ---------- 第三章 · 表单与交互：容器、输入框、按钮、分割线、折叠容器 ----------
+    chForm.children = [
+      hForm,
+      makeNode('text', {
+        text: '输入框与按钮可以放进容器或卡片里自由排版。下面这个表单位于容器组件中，在预览与导出页面里可以直接输入。'
+      }, { margin: '0 0 18px' }),
+      formCard,
+      makeNode('spacer', {}, { height: '24px' }),
+      makeNode('container', { collapsible: true, collapsed: false, collapseLabel: '常见问题 · 点击展开 / 收起' }, {
+        backgroundColor: '#ffffff', border: '1px solid #e7eaf3', borderRadius: '14px',
+        overflow: 'hidden', padding: '0', gap: '0', boxShadow: '0 4px 16px rgba(15,23,42,.04)'
+      }, [
+        makeNode('text', {
+          text: '输入框组件在预览与导出页面中可以直接输入；编辑态保持只读，方便选中和拖拽组件。'
+        }, { margin: '16px 18px 0', fontSize: '14px', color: '#475569', lineHeight: '1.7' }),
+        makeNode('text', {
+          text: '按钮的「跳转目标」可以绑定到任意图层或画布组件：点击后会切换栏目、滚动并高亮目标组件。'
+        }, { margin: '0 18px', fontSize: '14px', color: '#475569', lineHeight: '1.7' }),
+        makeNode('divider', {}, { margin: '14px 18px' }),
+        makeNode('row', {}, { margin: '0 18px 16px', gap: '10px', flexWrap: 'wrap' }, [
+          makeNode('button', { text: '返回顶部', href: '#', targetId: startHero.id }, {
+            backgroundColor: '#ffffff', color: '#4f46e5', border: '1px solid #e0e4f5',
+            boxShadow: 'none', padding: '8px 16px', fontSize: '13.5px'
+          })
+        ])
       ])
-    ]);
+    ];
 
-    return [hero, cards];
+    return [chStart, chOverview, chForm];
   }
 
   /* ============================================================
@@ -4644,6 +4730,15 @@
   }
 
   // 当前栏目页面只显示自身内容；祖先栏目仅保留占位容器，兄弟 / 子栏目隐藏
+  // 栏目导航的 grid-row 跨度对齐到可见顶层组件数：固定跨度 60 会在行间距下把页面撑出大片空白
+  function syncNavGridRows() {
+    const navEl = $('.wc-chapter-nav', pageEl);
+    if (!navEl) return;
+    let n = 0;
+    Array.from(pageEl.children).forEach(c => { if (c !== navEl && c.offsetParent !== null) n++; });
+    navEl.style.gridRowEnd = n > 0 ? 'span ' + n : '';
+  }
+
   function applyChapterVisibility() {
     const activeId = state.book.activeId;
     const ancestors = chapterAncestorIds(activeId);
@@ -5243,6 +5338,7 @@
       applyChapterVisibility();
       if (chapters.length) pageEl.insertBefore(buildChapterNav(chapters), pageEl.firstChild);
       applyPageStyle();
+      syncNavGridRows();
     }
     const cc = document.getElementById('canvasCount');
     if (cc) {
@@ -7459,6 +7555,12 @@
       }
       cur = parentOf(cur);
     }
+    // 栏目导航的 grid-row 跨度对齐到可见顶层组件数，避免固定跨度在行间距下把页面撑出大片空白
+    var rows = 0;
+    Array.prototype.forEach.call(root.children, function (c) {
+      if (c !== nav && c.offsetParent !== null) rows++;
+    });
+    nav.style.gridRowEnd = rows > 0 ? 'span ' + rows : '';
   }
   function activate(id, scroll) {
     if (!id) return;
