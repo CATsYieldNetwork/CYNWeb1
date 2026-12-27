@@ -671,7 +671,9 @@
     border-radius: 0;
     box-shadow: 0 0 0 1px var(--page-border), 0 0 0 5px rgba(var(--accent-rgb), .055), var(--shadow-page);
     transition: max-width .28s ease;
+    /* clip 与 hidden 一样裁剪内容，但不会生成滚动容器，栏目导航栏的 sticky 吸顶才能相对画布滚动区生效 */
     overflow: hidden;
+    overflow: clip;
   }
   .empty-canvas {
     display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -1449,12 +1451,15 @@
     position: sticky; top: 20px;
   }
   .page.wc-book-top > .wc-chapter-nav { position: sticky; top: 0; z-index: 20; }
-  /* 窄画布（手机 / 小屏）下栏目改为上下排列，与导出页面的响应式规则保持一致 */
-  .page.wc-book-sidebar.wc-book-compact { grid-template-columns: minmax(0, 1fr); }
-  .page.wc-book-sidebar.wc-book-compact > [data-id] { grid-column: 1; }
+  /* 窄画布（手机 / 小屏）下栏目改为上下排列并吸顶，与导出页面的响应式规则保持一致 */
+  .page.wc-book-sidebar.wc-book-compact { display: block; }
   .page.wc-book-sidebar.wc-book-compact > .wc-chapter-nav {
-    grid-column: 1; grid-row: auto;
-    position: static;
+    position: sticky; top: 0; z-index: 20;
+    flex-direction: row; flex-wrap: wrap; align-items: center; gap: 4px;
+    padding: 6px; margin-bottom: 12px;
+  }
+  .page.wc-book-sidebar.wc-book-compact > .wc-chapter-nav > .wc-nav-item {
+    padding: 6px 8px; font-size: 13px; gap: 3px;
   }
   .wc-chapter-nav {
     display: flex; flex-direction: column; gap: 4px;
@@ -1491,6 +1496,9 @@
   .wc-nav-item.collapsed > .wc-nav-caret svg { transform: rotate(-90deg); }
   .wc-nav-caret-space { width: 20px; flex-shrink: 0; display: inline-block; }
   .app.preview .wc-nav-caret-space { display: none; }
+  /* 预览时顶部有浮动工具条，横向吸顶的栏目导航下移让位 */
+  .app.preview .page.wc-book-top > .wc-chapter-nav,
+  .app.preview .page.wc-book-sidebar.wc-book-compact > .wc-chapter-nav { top: 58px; }
   /* 顶栏布局：子栏目以更小的嵌套胶囊 + 连接符区分层级，清晰体现从属关系 */
   .page.wc-book-top > .wc-chapter-nav > .wc-nav-item { padding: 7px 10px; }
   .page.wc-book-top > .wc-chapter-nav > .wc-nav-item.has-kids:not(.is-sub) {
@@ -4389,7 +4397,7 @@
       case 'button': el = document.createElement('a'); break;
       case 'image': el = document.createElement('img'); break;
       case 'divider': el = document.createElement('hr'); break;
-      case 'input': el = document.createElement('input'); el.type = 'text'; el.readOnly = true; break;
+      case 'input': el = document.createElement('input'); el.type = 'text'; el.readOnly = !state.preview; break;
       case 'badge': el = document.createElement('span'); break;
       case 'list': el = document.createElement('ul'); break;
       case 'spacer': el = document.createElement('div'); break;
@@ -4416,6 +4424,7 @@
         break;
       case 'input':
         el.placeholder = node.props.placeholder || '';
+        el.readOnly = !state.preview;
         break;
       case 'list':
         renderListItems(el, node);
@@ -4892,7 +4901,19 @@
   function updateEditorSearchDock() {
     if (!pageEl) return;
     const q = searchState.query;
-    const threshold = 10;
+    // 横向吸顶的栏目导航占据顶部时，吸顶阈值随导航下沿下移，避免搜索栏先滑入导航后方再停靠
+    let threshold = 10;
+    if (state.preview) {
+      const navEl0 = $('.wc-chapter-nav', pageEl);
+      if (navEl0) {
+        const nr0 = navEl0.getBoundingClientRect();
+        const ncs0 = getComputedStyle(navEl0);
+        const scTop0 = canvasScrollEl ? canvasScrollEl.getBoundingClientRect().top : 0;
+        if (ncs0.flexDirection === 'row' && nr0.height > 0 && nr0.top <= scTop0 + (parseFloat(ncs0.top) || 0) + 1) {
+          threshold = Math.max(threshold, nr0.bottom - scTop0 + 2);
+        }
+      }
+    }
     let dock = $('.wc-search-dock', pageEl);
     const keepFocus = (bar, move) => {
       const ae = document.activeElement;
@@ -4963,7 +4984,22 @@
         const h = bar._wcHome;
         if (!anchor && h && h.placeholder && h.placeholder.parentNode && h.placeholder.offsetParent !== null) anchor = h.placeholder;
       });
-      const r = anchor ? anchor.getBoundingClientRect() : null;
+      let r = anchor ? anchor.getBoundingClientRect() : null;
+      // 原栏目被隐藏（跨栏目跳转）时按内容列对齐，避免停靠层居中后盖住侧栏导航
+      if (!r) {
+        const colEl = Array.from(pageEl.children).find(x => x !== leftDock && x.dataset && x.dataset.id && x.getBoundingClientRect().width > 0);
+        if (colEl) r = colEl.getBoundingClientRect();
+      }
+      // 顶部横向吸顶的栏目导航存在时，停靠层下移让开导航栏，避免互相遮挡
+      const navEl = $('.wc-chapter-nav', pageEl);
+      const navRect = navEl ? navEl.getBoundingClientRect() : null;
+      const scTop = canvasScrollEl ? canvasScrollEl.getBoundingClientRect().top : 0;
+      let navBottom = 0;
+      if (navRect && navRect.height > 0) {
+        const ncs = getComputedStyle(navEl);
+        if (ncs.flexDirection === 'row' && navRect.top <= scTop + (parseFloat(ncs.top) || 0) + 1 && navRect.bottom > scTop) navBottom = navRect.bottom;
+      }
+      leftDock.style.top = navBottom ? Math.round(navBottom + 8) + 'px' : '';
       if (r && r.width > 40) {
         const vw = window.innerWidth;
         const w = Math.min(r.width, vw - 12);
@@ -5251,6 +5287,7 @@
         break;
       case 'input':
         el.placeholder = node.props.placeholder || '';
+        el.readOnly = !state.preview;
         break;
       case 'list':
         renderListItems(el, node);
@@ -7274,9 +7311,9 @@
     .wc-collapse-body > .wc-collapse-inner { min-height:0; overflow:hidden; }
     .wc-collapsed > .wc-collapse-body { grid-template-rows:0fr; opacity:0; }
     @media (max-width:760px) {
-      .wc-page.wc-book-sidebar { grid-template-columns:1fr; }
-      .wc-page.wc-book-sidebar > .wc-chapter-nav { position:static; grid-row:auto; grid-column:1; }
-      .wc-page.wc-book-sidebar > [data-type] { grid-column:1; }
+      .wc-page.wc-book-sidebar { display:block; }
+      .wc-page.wc-book-sidebar > .wc-chapter-nav { position:sticky; top:0; z-index:20; flex-direction:row; flex-wrap:wrap; align-items:center; gap:4px; padding:6px; margin-bottom:12px; }
+      .wc-page.wc-book-sidebar > .wc-chapter-nav > .wc-nav-item { padding:6px 8px; font-size:13px; gap:3px; }
       .wc-page.wc-book-top > .wc-chapter-nav { padding:8px; }
       .wc-search-dock { top:8px; width:calc(100vw - 12px); padding:8px; border-radius:12px; }
     }`;
@@ -7623,6 +7660,14 @@
   // 滚回原位 / 清空搜索 / 回到原栏目后自动归位。
   function updateSearchDock() {
     var q = searchState && searchState.query;
+    // 横向吸顶的栏目导航占据顶部时，吸顶阈值随导航下沿下移，避免搜索栏先滑入导航后方再停靠
+    var dockTop = SEARCH_DOCK_TOP;
+    var stickyNav = root.querySelector('.wc-chapter-nav');
+    if (stickyNav) {
+      var snr = stickyNav.getBoundingClientRect();
+      var sns = window.getComputedStyle(stickyNav);
+      if (sns.flexDirection === 'row' && snr.height > 0 && snr.top <= (parseFloat(sns.top) || 0) + 1) dockTop = Math.max(dockTop, Math.round(snr.bottom + 2));
+    }
     function getDock() {
       var dock = root.querySelector('.wc-search-dock');
       if (!dock) { dock = document.createElement('div'); dock.className = 'wc-search-dock'; root.appendChild(dock); }
@@ -7673,7 +7718,7 @@
           return;
         }
         if (ph.getBoundingClientRect().height < 1) ph.style.height = bar.getBoundingClientRect().height + 'px';
-        if (ph.getBoundingClientRect().top >= SEARCH_DOCK_TOP || window.pageYOffset <= 0) undockBar(bar, false);
+        if (ph.getBoundingClientRect().top >= dockTop || window.pageYOffset <= 0) undockBar(bar, false);
         return;
       }
       var hiddenNow = bar.offsetParent === null;
@@ -7682,7 +7727,7 @@
         return;
       }
       // 滚轮下滑越过顶部后吸顶停靠
-      if (window.pageYOffset > 0 && bar.getBoundingClientRect().top < SEARCH_DOCK_TOP) dockBar(bar);
+      if (window.pageYOffset > 0 && bar.getBoundingClientRect().top < dockTop) dockBar(bar);
     });
     var left = root.querySelector('.wc-search-dock');
     if (left) {
@@ -7693,6 +7738,22 @@
         if (!anchor && h && h.placeholder && h.placeholder.parentNode && h.placeholder.offsetParent !== null) anchor = h.placeholder;
       });
       var r = anchor ? anchor.getBoundingClientRect() : null;
+      // 原栏目被隐藏（跨栏目跳转）时按内容列对齐，避免停靠层居中后盖住侧栏导航
+      if (!r) {
+        for (var ci = 0; ci < root.children.length; ci++) {
+          var colEl = root.children[ci];
+          if (colEl !== left && colEl.dataset && colEl.dataset.type && colEl.getBoundingClientRect().width > 0) { r = colEl.getBoundingClientRect(); break; }
+        }
+      }
+      // 顶部横向吸顶的栏目导航存在时，停靠层下移让开导航栏，避免互相遮挡
+      var navEl = root.querySelector('.wc-chapter-nav');
+      var nr = navEl ? navEl.getBoundingClientRect() : null;
+      var navBottom = 0;
+      if (nr && nr.height > 0) {
+        var ncs = window.getComputedStyle(navEl);
+        if (ncs.flexDirection === 'row' && nr.top <= (parseFloat(ncs.top) || 0) + 1 && nr.bottom > 0) navBottom = nr.bottom;
+      }
+      left.style.top = navBottom ? Math.round(navBottom + 8) + 'px' : '';
       if (r && r.width > 40) {
         var vw = window.innerWidth;
         var w = Math.min(r.width, vw - 12);
@@ -8093,7 +8154,8 @@
         if (!x.isContentEditable) x.setAttribute('draggable', 'true');
       });
     }
-    $$('[data-search-input]', pageEl).forEach(input => { input.readOnly = !on; });
+    // 预览时搜索框与输入框组件可正常输入，编辑态保持只读以便选中 / 拖拽组件
+    $$('[data-search-input], input[data-type="input"]', pageEl).forEach(input => { input.readOnly = !on; });
     if (!on) resetSearchState();
     applyPageStyle();
     updateOverlay();
@@ -8713,7 +8775,14 @@
 
     // 键盘快捷键
     document.addEventListener('keydown', e => {
-      if (isTyping()) return;
+      // 预览时焦点可能停在输入框 / 搜索框里，Esc 仍应退出预览
+      if (isTyping()) {
+        if (e.key === 'Escape' && !e.isComposing && state.preview) {
+          if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+          setPreview(false);
+        }
+        return;
+      }
       const mod = e.ctrlKey || e.metaKey;
 
       if (mod && !e.shiftKey && (e.key === 'z' || e.key === 'Z')) {
