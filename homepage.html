@@ -1,22 +1,23 @@
 <!DOCTYPE html>
 <!--
-  CAT'S YIELD NETWORK // HOME PORTAL (v2)
+  CAT'S SIMPLE TOOL // HOME (v2)
   - Topbar: brand + theme toggle + settings only.
-  - Content: hero copy + 3 channel cards + live preview monitor.
-  - Channels (same-directory sibling pages):
+  - Content: hero copy + 3 tool cards + live preview monitor.
+  - Tools (same-directory sibling pages):
       CH.01 可视化网页编辑器 → homepage_webcraft_multiplayer2.1.html
       CH.02 格式工坊         → homepage_formatstudio.html（入口链接为预留位，见 CHANNELS.url 注释）
-      CH.03 待定             → 无子网页，预览位为待定设计画面
-  - Hover or tap a channel card to preview its real interface.
-  - Only the arrow button (.ch-go) on a channel card navigates (with a seamless wipe transition).
+      CH.03 待定             → 无对应工具页，预览位为待定设计画面
+  - Hover or tap a tool card to preview its real interface.
+  - Only the arrow button (.ch-go) on a tool card navigates (with a seamless wipe transition).
   - Settings modal reuses the shared shell feature set: theme, interface colors, language (zh/en/ms, up to 2).
-  - Settings persist in localStorage key "webcraft-settings-v1", shared with the sibling pages on the same origin.
+  - Settings persist in localStorage key "webcraft-settings-v1", shared with the sibling tools on the same origin.
 -->
 <html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CAT's Yield Network // 首页终端</title>
+<title>CAT's Simple Tool // 首页</title>
+<meta name="description" content="CAT's Simple Tool 是 BY CYN 出品的轻量工具集合，汇集可视化网页编辑器、格式工坊等实用工具，打开即用。">
 <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFT0lEQVR42u2ZXYhVVRTHf+feK9nM6PThjGCKWmOZZr0ZVKPUSxAoGgyUgeCDZlQEaR8TFWYP5oyTFRX1kEFRIUYJWUbSdyESRKVN1FQ09kFhJZVUM6PcXv4bFptz7pxz7jlTxF5wOTNn77PWXv/932uvtTcECRIkSJAgQYIECRIkSJAgQXJIBNT0qxasu6LnxcBK2YpibEf/pvNp3uV1PgJmAUeAOnCGsRH9F2beyWpgC7DMG3wzUtNzt5zfBUySbseMacBaoLNg8FM575x8RgN0v02eA3nELaV10vmjmf2qfjXgdbVvLsBmJufdAJ/QAI4ADwOj+n9jEwNys9sF/CJ913jOA9yrtjHgoYkCwDr/iAZwDLhc79YYJqzLOaiq7OyVnudinF8KHNevDmyfCAAiY2CrDP8FLNe7k/S8Xm0ngFUZB+YcvE46DgPTDfAVYArwhVkadeCBiQDAKb9LRo8DV3lt7nmH+vxtAKploP6v+n5FzOw/qLa3gDv190DZADjFNxmKr00w6v6/T/3+AC4dZ4CRof6r+u6pGOcvE/CjwHzgWvXdViYAtZj1fXMDgzZOPK7+PwOLPZrHUd8tn2+BDrHCUn/Qc/jWsgFwCq80Ef6eFMbsjO7Udz8AC2NAcNSfBxxV356Y2d+uto+BFuneWCYANUO7YzJ0v2mLUgTNCJhsIvpXwBwPBPd8TX2eTqD+mCbhEmNjQ1kAOEWLzV68w9umsuzpbcB7ZgY7PTs3mqjfaahfBVqBQ2rv83acUgBwqC8AvpeBF8xajHImNh3Ah9L3vlnj84Hf9X5lzOxvU9shUb+qlBjForQARGkmzxmdAwxJ+T7RODLO5AV1FvCZ9D6qd+80iPpLRftRYIlpr5XJgA7RtA7sB9q9mWyWWV3Ai0A3sF52hlXYJFF/wNORBQA34+0K5i2NBnmKEow68IlZqxWKryDPBv6UreUxs9/nUd8uvywAOH27vBQ9VgbU6WBMtC4KgElaUh/I1mNm8M5WNzASQ30/SI+3DVa9HOYnxbZEOaDtZpUXbYveXVwtMagEp2Lo3yL2NXIsDQCOtbPNgcqa8QbYr45fAosK3lvdbFyhdHYEuKgB9T9VHIiL3GkAcN+9rD670/jTBrxiAtPCgkBwszFTGWEd6I2h/hIBM5ZA/bQAuG/WG+rPTLuTtZiCZNismVqTZwj2BGePV+K6qH8wIepnAcA5eJapKlenjWfu41aTmn4DnNtEQKx5Cc2wqfErRme/ifqt4yRdTuctMQD4VeXzWcduQdgnJV8D5+QAwQ20R3pGTWlc9Y6901Df1+tXgy5o32AOTGbkSeJsDv+GKWTmZQDB9TnPVHkbvGKqCpxsEq/+lMstCYBIE/Wb3l/dzFbuQJgKvG12h64USh3ibcBH3tlercGW2Jay3vCXwIAB9E29e7aIAF4xGeK7UjwEnNkABHt2uNMkVlONc3mpnwSAOxO83RyoTPfuEJoG4TRT0n7eIFN0g3PndUe1DOyFiZ/wDGSkqr8ENgFzdUjrV5WFJjGnqkBylJ2dUKSsMEfWPQnU74spc6OMANxmYsBL+vvJso7HnJOnK2Wuq7Sd60XgRSbobU5IUPJS3weg1yQ6deA7MbVS1jVZ1ZTMB8xy6DJ3dYPmLs9GfLf2LfW35pwtH4AxPZeVUMAlgjDNgDCkHH+vOfaa4t3iuu+2mHJ7cs7ZsvcPJ7wjuwm5H7Qg7PcuRw8bRlS85wL1GQEuLCC77DUsbC+T+uOBsEPV2x7g/AZH3zN0Lnh3k1R1+i4Q67oLPrgJEiRIkCBBggQJEiRIkCBB/s/yDw7AcHsJDT30AAAAAElFTkSuQmCC">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAFT0lEQVR42u2ZXYhVVRTHf+feK9nM6PThjGCKWmOZZr0ZVKPUSxAoGgyUgeCDZlQEaR8TFWYP5oyTFRX1kEFRIUYJWUbSdyESRKVN1FQ09kFhJZVUM6PcXv4bFptz7pxz7jlTxF5wOTNn77PWXv/932uvtTcECRIkSJAgQYIECRIkSJAgQXJIBNT0qxasu6LnxcBK2YpibEf/pvNp3uV1PgJmAUeAOnCGsRH9F2beyWpgC7DMG3wzUtNzt5zfBUySbseMacBaoLNg8FM575x8RgN0v02eA3nELaV10vmjmf2qfjXgdbVvLsBmJufdAJ/QAI4ADwOj+n9jEwNys9sF/CJ913jOA9yrtjHgoYkCwDr/iAZwDLhc79YYJqzLOaiq7OyVnudinF8KHNevDmyfCAAiY2CrDP8FLNe7k/S8Xm0ngFUZB+YcvE46DgPTDfAVYArwhVkadeCBiQDAKb9LRo8DV3lt7nmH+vxtAKploP6v+n5FzOw/qLa3gDv190DZADjFNxmKr00w6v6/T/3+AC4dZ4CRof6r+u6pGOcvE/CjwHzgWvXdViYAtZj1fXMDgzZOPK7+PwOLPZrHUd8tn2+BDrHCUn/Qc/jWsgFwCq80Ef6eFMbsjO7Udz8AC2NAcNSfBxxV356Y2d+uto+BFuneWCYANUO7YzJ0v2mLUgTNCJhsIvpXwBwPBPd8TX2eTqD+mCbhEmNjQ1kAOEWLzV68w9umsuzpbcB7ZgY7PTs3mqjfaahfBVqBQ2rv83acUgBwqC8AvpeBF8xajHImNh3Ah9L3vlnj84Hf9X5lzOxvU9shUb+qlBjForQARGkmzxmdAwxJ+T7RODLO5AV1FvCZ9D6qd+80iPpLRftRYIlpr5XJgA7RtA7sB9q9mWyWWV3Ai0A3sF52hlXYJFF/wNORBQA34+0K5i2NBnmKEow68IlZqxWKryDPBv6UreUxs9/nUd8uvywAOH27vBQ9VgbU6WBMtC4KgElaUh/I1mNm8M5WNzASQ30/SI+3DVa9HOYnxbZEOaDtZpUXbYveXVwtMagEp2Lo3yL2NXIsDQCOtbPNgcqa8QbYr45fAosK3lvdbFyhdHYEuKgB9T9VHIiL3GkAcN+9rD670/jTBrxiAtPCgkBwszFTGWEd6I2h/hIBM5ZA/bQAuG/WG+rPTLuTtZiCZNismVqTZwj2BGePV+K6qH8wIepnAcA5eJapKlenjWfu41aTmn4DnNtEQKx5Cc2wqfErRme/ifqt4yRdTuctMQD4VeXzWcduQdgnJV8D5+QAwQ20R3pGTWlc9Y6901Df1+tXgy5o32AOTGbkSeJsDv+GKWTmZQDB9TnPVHkbvGKqCpxsEq/+lMstCYBIE/Wb3l/dzFbuQJgKvG12h64USh3ibcBH3tlercGW2Jay3vCXwIAB9E29e7aIAF4xGeK7UjwEnNkABHt2uNMkVlONc3mpnwSAOxO83RyoTPfuEJoG4TRT0n7eIFN0g3PndUe1DOyFiZ/wDGSkqr8ENgFzdUjrV5WFJjGnqkBylJ2dUKSsMEfWPQnU74spc6OMANxmYsBL+vvJso7HnJOnK2Wuq7Sd60XgRSbobU5IUPJS3weg1yQ6deA7MbVS1jVZ1ZTMB8xy6DJ3dYPmLs9GfLf2LfW35pwtH4AxPZeVUMAlgjDNgDCkHH+vOfaa4t3iuu+2mHJ7cs7ZsvcPJ7wjuwm5H7Qg7PcuRw8bRlS85wL1GQEuLCC77DUsbC+T+uOBsEPV2x7g/AZH3zN0Lnh3k1R1+i4Q67oLPrgJEiRIkCBBggQJEiRIkCBB/s/yDw7AcHsJDT30AAAAAElFTkSuQmCC">
 <script>
@@ -400,7 +401,7 @@
   .hero-lead .t-sub { font-size: 8.5px; letter-spacing: .1em; }
   .hero-desc { margin: 11px 0 0; max-width: 560px; font-size: 14px; line-height: 1.85; color: var(--muted); }
 
-  /* --- 旗下栏目 --- */
+  /* --- 可用工具 --- */
   .channels { grid-area: channels; min-width: 0; margin-top: 26px; animation: riseIn .55s .08s cubic-bezier(.2, .8, .2, 1) both; }
   .channels-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-bottom: 9px; margin-bottom: 9px; border-bottom: 1px solid var(--border); }
   .channels-head-left { display: flex; align-items: center; gap: 8px; min-width: 0; font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; color: var(--muted); text-transform: uppercase; white-space: nowrap; }
@@ -443,7 +444,6 @@
   }
   .channel:hover::before,
   .channel.is-active::before { transform: scaleY(1); }
-  .channel:focus-within { outline: 2px solid var(--accent); outline-offset: 2px; }
   .ch-idx { width: 42px; flex-shrink: 0; font-family: var(--font-display); font-size: 26px; font-weight: 800; line-height: 1; letter-spacing: -.02em; color: var(--dim); font-stretch: 85%; transition: color .2s; }
   .ch-idx small { display: block; margin-bottom: 4px; font-family: var(--font-mono); font-size: 7.5px; letter-spacing: .12em; color: var(--dim); font-weight: 500; }
   .channel:hover .ch-idx,
@@ -477,7 +477,7 @@
   .ch-go:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
   .ch-go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .ch-go:active { transform: translate(1px, -1px); }
-  /* 待定 / 链接预留位栏目：状态点降级为暗色，入口按钮虚线化 */
+  /* 待定 / 链接预留位工具：状态点降级为暗色，入口按钮虚线化 */
   .channel.is-tbd .ch-status i { background: var(--dim); box-shadow: none; animation: none; }
   .channel.is-tbd .ch-title { opacity: .78; }
   .channel.is-tbd .ch-go,
@@ -617,7 +617,7 @@
     pointer-events: none;
   }
 
-  /* --- 待定栏目（CH.03 TBD）：预览位的待定设计画面 --- */
+  /* --- 待定工具（CH.03 TBD）：预览位的待定设计画面 --- */
   .preview-tbd {
     position: absolute; inset: 0; z-index: 1;
     display: flex; align-items: center; justify-content: center;
@@ -1075,10 +1075,10 @@
   <!-- 顶栏：品牌 + 主题切换 + 设置 -->
   <header class="topbar">
     <div class="brand">
-      <div class="brand-mark" role="img" aria-label="CAT's Yield Network logo"></div>
+      <div class="brand-mark" role="img" aria-label="CAT's Simple Tool logo"></div>
       <div class="brand-info">
-        <a class="doc-title" id="brandHome" href="#top" title="CAT's Yield Network">CAT's Yield Network</a>
-        <div class="doc-meta"><span class="meta-brand">CYN NETWORK</span><span class="meta-slash">//</span><span>HOME PORTAL</span></div>
+        <a class="doc-title" id="brandHome" href="#top" title="CAT's Simple Tool">CAT's Simple Tool</a>
+        <div class="doc-meta"><span class="meta-brand">BY CYN</span><span class="meta-slash">//</span><span>SIMPLE TOOL HUB</span></div>
       </div>
     </div>
     <div class="top-actions">
@@ -1094,15 +1094,15 @@
       <div class="viewport-bar" id="top">
         <span class="vb-live"><i></i>LIVE</span>
         <span class="vb-sep">//</span>
-        <span class="vb-label" data-i18n="barPortal" data-i18n-mode="text">首页终端</span>
-        <span class="vb-hint" data-i18n="barHint" data-i18n-mode="text">悬停栏目预览 · 点击箭头进入</span>
-        <span class="vb-meta"><b id="vpCount">03</b><span data-i18n="barChannels" data-i18n-mode="single">个栏目</span></span>
+        <span class="vb-label" data-i18n="barPortal" data-i18n-mode="text">首页</span>
+        <span class="vb-hint" data-i18n="barHint" data-i18n-mode="text">悬停工具预览 · 点击箭头进入</span>
+        <span class="vb-meta"><b id="vpCount">03</b><span data-i18n="barChannels" data-i18n-mode="single">个工具</span></span>
       </div>
 
       <main class="portal">
-        <section class="hero" id="hero" aria-label="CAT's Yield Network">
-          <span class="hero-watermark" aria-hidden="true">CYN</span>
-          <span class="hero-coords" aria-hidden="true">SECTOR 00 // X 41.0082 / Y 28.9784 // CYN-NET</span>
+        <section class="hero" id="hero" aria-label="CAT's Simple Tool">
+          <span class="hero-watermark" aria-hidden="true">CAT</span>
+          <span class="hero-coords" aria-hidden="true">SECTOR 00 // SIMPLE TOOL HUB // BY CYN</span>
 
           <div class="hero-grid">
             <!-- 主文案 -->
@@ -1110,21 +1110,21 @@
               <div class="kicker">
                 <span class="kicker-tag"><i></i>SYS.00 // CENTRAL HUB</span>
                 <span class="kicker-line"></span>
-                <span class="kicker-est" data-i18n="kickerEst" data-i18n-mode="single">首页终端 · EST. 2026</span>
+                <span class="kicker-est" data-i18n="kickerEst" data-i18n-mode="single">首页 · EST. 2026</span>
               </div>
-              <h1 class="hero-title" id="heroTitle" aria-label="CAT'S YIELD NETWORK">
-                <span class="line">CAT'S YIELD</span>
-                <span class="line"><span class="accent">NETWORK</span><span class="title-cursor" aria-hidden="true"></span></span>
+              <h1 class="hero-title" id="heroTitle" aria-label="CAT's Simple Tool">
+                <span class="line">CAT's</span>
+                <span class="line"><span class="accent">Simple Tool</span><span class="title-cursor" aria-hidden="true"></span></span>
               </h1>
-              <h2 class="hero-lead" data-i18n="heroLead">一个入口，接入所有创作终端。</h2>
-              <p class="hero-desc" data-i18n="heroDesc" data-i18n-mode="text">CAT's Yield Network 是旗下创作终端的总入口。预览、选择并进入旗下栏目——从可视化网页编辑器、格式工坊，到正在设计中的新栏目，把想法推进为可交付的成果。</p>
+              <h2 class="hero-lead" data-i18n="heroLead">简单工具，让创作更轻松。</h2>
+              <p class="hero-desc" data-i18n="heroDesc" data-i18n-mode="text">CAT's Simple Tool 是一个轻量、专注的小工具集合。这里汇集可视化网页编辑器、格式工坊等实用工具，打开即用，帮你把想法更快变成可交付的成果。</p>
             </div>
 
-            <!-- 旗下栏目 -->
+            <!-- 可用工具 -->
             <div class="channels" id="channels">
               <div class="channels-head">
-                <div class="channels-head-left"><span class="sq"></span><b>//</b><span data-i18n="channelsTitle" data-i18n-mode="text">旗下栏目</span></div>
-                <div class="channels-head-right"><b id="chCount">03</b> <span id="channelsNodes">NODES · 箭头进入</span></div>
+                <div class="channels-head-left"><span class="sq"></span><b>//</b><span data-i18n="channelsTitle" data-i18n-mode="text">可用工具</span></div>
+                <div class="channels-head-right"><b id="chCount">03</b> <span id="channelsNodes">TOOLS · 箭头进入</span></div>
               </div>
               <div class="channel-list" id="channelList" role="list"></div>
             </div>
@@ -1142,7 +1142,7 @@
                       <span class="mon-name" id="monName">WEBCRAFT EDITOR</span>
                       <span class="mon-format" id="monFormat">IFRAME · 1440×900</span>
                     </div>
-                    <div class="preview-screen" id="previewScreen" aria-label="Channel live preview">
+                    <div class="preview-screen" id="previewScreen" aria-label="Tool live preview">
                       <div class="preview-fallback" aria-hidden="true">
                         <div class="pf-top"><i class="pf-logo"></i><i class="pf-title"></i><i class="pf-dev"></i><i class="pf-acts"></i></div>
                         <div class="pf-body">
@@ -1161,7 +1161,7 @@
                           <div class="pf-props"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                         </div>
                       </div>
-                      <iframe class="preview-frame" id="previewFrame" title="Channel live preview" tabindex="-1" aria-hidden="true" referrerpolicy="no-referrer"></iframe>
+                      <iframe class="preview-frame" id="previewFrame" title="Tool live preview" tabindex="-1" aria-hidden="true" referrerpolicy="no-referrer"></iframe>
                       <div class="preview-fx" aria-hidden="true"></div>
                       <div class="preview-tbd" id="previewTbd" aria-hidden="true">
                         <span class="tbd-watermark">TBD</span>
@@ -1174,9 +1174,9 @@
                             <span class="tbd-cn" data-i18n="ch3Title" data-i18n-mode="single">待定</span>
                             <span class="tbd-en">TO BE ANNOUNCED</span>
                           </div>
-                          <p class="tbd-desc" data-i18n="tbdDesc" data-i18n-mode="text">第三个子网页仍在设计规划中：栏目主题、交互形态与上线时间均为待定，确定后在此开放入口。</p>
+                          <p class="tbd-desc" data-i18n="tbdDesc" data-i18n-mode="text">第三个工具仍在设计规划中：工具主题、交互形态与上线时间均为待定，确定后在此开放入口。</p>
                           <div class="tbd-specs">
-                            <span><b>SPEC.01</b><em data-i18n="tbdSpec1" data-i18n-mode="single">栏目主题</em><i>TBD</i></span>
+                            <span><b>SPEC.01</b><em data-i18n="tbdSpec1" data-i18n-mode="single">工具主题</em><i>TBD</i></span>
                             <span><b>SPEC.02</b><em data-i18n="tbdSpec2" data-i18n-mode="single">交互形态</em><i>TBD</i></span>
                             <span><b>SPEC.03</b><em data-i18n="tbdSpec3" data-i18n-mode="single">上线时间</em><i>TBD</i></span>
                           </div>
@@ -1196,7 +1196,7 @@
                       <div class="mon-info-desc" id="monInfoDesc"></div>
                       <div class="mon-tags" id="monTags"></div>
                     </div>
-                    <div class="mon-tabs" id="monTabs" role="group" aria-label="Channels"></div>
+                    <div class="mon-tabs" id="monTabs" role="group" aria-label="Tools"></div>
                   </div>
                 </div>
               </div>
@@ -1215,16 +1215,16 @@
     <div class="tr-stripe" aria-hidden="true"></div>
     <div class="tr-watermark" aria-hidden="true">ENTER</div>
     <div class="tr-content">
-      <div class="tr-code" id="trCode">CH.01 // CHANNEL LINK</div>
+      <div class="tr-code" id="trCode">CH.01 // TOOL LINK</div>
       <div class="tr-title" id="trTitle">WEBCRAFT EDITOR</div>
       <div class="tr-sub" id="trSub"></div>
       <div class="tr-progress"><i></i></div>
-      <div class="tr-hint"><b>CAT'S YIELD NETWORK</b><span>→</span><span id="trTarget">WEBCRAFT EDITOR</span></div>
+      <div class="tr-hint"><b>CAT'S SIMPLE TOOL</b><span>→</span><span id="trTarget">WEBCRAFT EDITOR</span></div>
     </div>
   </div>
 </div>
 
-<!-- 设置弹窗（与子页面设置同功能：主题 / 界面配色 / 语言） -->
+<!-- 设置弹窗（与其他工具页共用：主题 / 界面配色 / 语言） -->
 <div class="modal-mask" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
   <div class="modal settings">
     <div class="modal-head">
@@ -1267,31 +1267,30 @@
     ms: { native: 'Bahasa Melayu', en: 'MALAY' }
   };
 
-  /* 三语字典：键名与子页面设置相关键保持一致，文案微调为首页语境 */
+  /* 三语字典：键名与其他工具页设置保持兼容，文案贴合 CAT's Simple Tool 首页语境 */
   const I18N_SRC = {
-    portalTitle: ['首页终端', 'Home Portal', 'Portal Utama'],
-    barPortal: ['首页终端', 'Home Portal', 'Portal Utama'],
-    barHint: ['悬停栏目实时预览 · 点击箭头进入', 'Hover a channel for a live preview · Click the arrow to enter', 'Tatal saluran untuk pratonton langsung · Klik anak panah untuk masuk'],
-    barChannels: ['个栏目', 'Channels', 'Saluran'],
-    kickerEst: ['首页终端 · EST. 2026', 'HOME PORTAL · EST. 2026', 'PORTAL UTAMA · EST. 2026'],
-    heroLead: ['一个入口，接入所有创作终端。', 'One portal. Every creative terminal.', 'Satu portal. Semua terminal kreatif.'],
+    barPortal: ['首页', 'Home', 'Utama'],
+    barHint: ['悬停工具预览 · 点击箭头进入', 'Hover a tool to preview · Click the arrow to enter', 'Tatal alat untuk pratonton langsung · Klik anak panah untuk masuk'],
+    barChannels: ['个工具', 'Tools', 'Alat'],
+    kickerEst: ['首页 · EST. 2026', 'HOME · EST. 2026', 'UTAMA · EST. 2026'],
+    heroLead: ['简单工具，让创作更轻松。', 'Simple tools, simpler creating.', 'Alat ringkas, ciptaan lebih mudah.'],
     heroDesc: [
-      "CAT's Yield Network 是旗下创作终端的总入口。预览、选择并进入旗下栏目——从可视化网页编辑器、格式工坊，到正在设计中的新栏目，把想法推进为可交付的成果。",
-      "CAT's Yield Network is the central gateway to its creative terminals. Preview, choose and enter a channel — from the visual web editor and Format Studio to a new channel now in design.",
-      "CAT's Yield Network ialah pintu masuk utama kepada terminal kreatif kami. Pratonton, pilih dan masuki saluran — daripada editor web visual dan Studio Format hingga saluran baharu yang sedang direka."
+      "CAT's Simple Tool 是一个轻量、专注的小工具集合。这里汇集可视化网页编辑器、格式工坊等实用工具，打开即用，帮你把想法更快变成可交付的成果。",
+      "CAT's Simple Tool is a light, focused collection of handy tools. It brings together the visual web editor, Format Studio and more — ready to use right in your browser, turning ideas into finished work faster.",
+      "CAT's Simple Tool ialah koleksi alat kecil yang ringkas dan mudah digunakan. Ia menghimpunkan editor web visual, Studio Format dan alat berguna lain — terus boleh digunakan dalam pelayar untuk menjadikan idea kepada hasil kerja dengan lebih cepat."
     ],
-    channelsTitle: ['旗下栏目', 'Channels', 'Saluran'],
-    channelsNodes: ['NODES · 箭头进入', 'NODES · ARROW TO ENTER', 'NODES · ANAK PANAH UNTUK MASUK'],
+    channelsTitle: ['可用工具', 'Tools', 'Alat Tersedia'],
+    channelsNodes: ['TOOLS · 箭头进入', 'TOOLS · ARROW TO ENTER', 'ALAT · ANAK PANAH UNTUK MASUK'],
 
     ch1Title: ['可视化网页编辑器', 'Visual Web Editor', 'Editor Web Visual'],
-    ch1Summary: ['拖拽组件、编排栏目、导出干净的 HTML。', 'Drag blocks, arrange chapters, export clean HTML.', 'Seret komponen, susun bab, eksport HTML bersih.'],
+    ch1Summary: ['拖拽组件、编排内容、导出干净的 HTML。', 'Drag blocks, arrange content, export clean HTML.', 'Seret komponen, susun kandungan, eksport HTML bersih.'],
     ch1Desc: [
       '从空白画布到可上线页面，全部在浏览器内完成。拖拽组件、双击改字、实时调样式，完成后一键导出干净的 HTML。',
       'From a blank canvas to a publish-ready page, all inside your browser. Drag blocks, double-click to edit text, tune styles live, then export clean HTML in one click.',
       'Dari kanvas kosong hingga halaman sedia terbit, semuanya dalam pelayar. Seret komponen, dwiklik untuk edit teks, laraskan gaya secara langsung, kemudian eksport HTML bersih dengan satu klik.'
     ],
     ch1Tag1: ['拖拽搭建', 'Drag & drop', 'Seret & lepas'],
-    ch1Tag2: ['栏目编排', 'Chapters', 'Susunan bab'],
+    ch1Tag2: ['内容编排', 'Content layout', 'Susun kandungan'],
     ch1Tag3: ['HTML 导出', 'HTML export', 'Eksport HTML'],
 
     ch2Title: ['格式工坊', 'Format Studio', 'Studio Format'],
@@ -1306,11 +1305,11 @@
     ch2Tag3: ['PDF 标注', 'PDF overlay', 'Lapisan PDF'],
 
     ch3Title: ['待定', 'To Be Announced', 'Belum Ditentukan'],
-    ch3Summary: ['新栏目正在设计规划中，主题、形态与上线时间待定。', 'A new channel is in design — theme, format and launch date to be announced.', 'Saluran baharu sedang direka — tema, format dan tarikh pelancaran belum ditentukan.'],
+    ch3Summary: ['新工具正在筹备中，主题、形态与上线时间待定。', 'A new tool is in the works — theme, format and launch date to be announced.', 'Alat baharu sedang disediakan — tema, format dan tarikh pelancaran belum ditentukan.'],
     ch3Desc: [
-      '第三个子网页仍处于待定阶段：栏目主题、交互形态与上线时间都在设计规划中，确定后将在首页终端开放入口。',
-      'The third sub-page is still to be announced — its theme, interaction and launch date are being designed. The entry will open on this portal once confirmed.',
-      'Halaman ketiga masih belum ditentukan — tema, interaksi dan tarikh pelancarannya sedang direka. Pintu masuknya akan dibuka di portal ini setelah disahkan.'
+      '第三个工具仍处于待定阶段：工具主题、交互形态与上线时间都在规划中，确定后将在首页开放入口。',
+      'The third tool is still to be announced — its theme, interaction and launch date are being planned. Its entry will open on this homepage once confirmed.',
+      'Alat ketiga masih belum ditentukan — tema, interaksi dan tarikh pelancarannya sedang dirancang. Pintu masuknya akan dibuka di halaman utama ini setelah disahkan.'
     ],
     ch3Tag1: ['状态待定', 'Status TBD', 'Status TBD'],
     ch3Tag2: ['设计规划中', 'In design', 'Dalam reka bentuk'],
@@ -1318,11 +1317,11 @@
 
     tbdStatus: ['设计中', 'IN DESIGN', 'DALAM REKA BENTUK'],
     tbdDesc: [
-      '第三个子网页仍在设计规划中：栏目主题、交互形态与上线时间均为待定，确定后在此开放入口。',
-      'The third sub-page is still in design: its theme, interaction and launch date are all to be announced. Its entry will open right here once confirmed.',
-      'Halaman ketiga masih dalam reka bentuk: tema, interaksi dan tarikh pelancarannya belum ditentukan. Pintu masuknya akan dibuka di sini setelah disahkan.'
+      '第三个工具仍在设计规划中：工具主题、交互形态与上线时间均为待定，确定后在此开放入口。',
+      'The third tool is still in design: its theme, interaction and launch date are all to be announced. Its entry will open right here once confirmed.',
+      'Alat ketiga masih dalam reka bentuk: tema, interaksi dan tarikh pelancarannya belum ditentukan. Pintu masuknya akan dibuka di sini setelah disahkan.'
     ],
-    tbdSpec1: ['栏目主题', 'Channel theme', 'Tema saluran'],
+    tbdSpec1: ['工具主题', 'Tool theme', 'Tema alat'],
     tbdSpec2: ['交互形态', 'Interaction', 'Bentuk interaksi'],
     tbdSpec3: ['上线时间', 'Launch date', 'Tarikh pelancaran'],
 
@@ -1334,10 +1333,10 @@
     chGoAriaTbd: ['查看「{title}」状态', 'View "{title}" status', 'Lihat status "{title}"'],
     tabTitle: ['预览 {title}', 'Preview {title}', 'Pratonton {title}'],
     tabAria: ['预览 {title}', 'Preview {title}', 'Pratonton {title}'],
-    trCodeSuffix: ['频道链接', 'CHANNEL LINK', 'PAUTAN SALURAN'],
+    trCodeSuffix: ['工具链接', 'TOOL LINK', 'PAUTAN ALAT'],
     trSub: ['正在进入「{title}」 · ESTABLISHING UPLINK', 'Entering "{title}" · ESTABLISHING UPLINK', 'Memasuki "{title}" · ESTABLISHING UPLINK'],
     toastLinkPending: ['入口链接预留中 · 接入后即可进入', 'Entry link slot reserved · available once connected', 'Ruang pautan masuk dikhaskan · tersedia selepas disambung'],
-    toastTbd: ['栏目待定中 · 敬请期待', 'Channel to be announced · stay tuned', 'Saluran belum ditentukan · nantikan'],
+    toastTbd: ['工具待定中 · 敬请期待', 'Tool to be announced · stay tuned', 'Alat belum ditentukan · nantikan'],
 
     themeSwitch: ['切换夜间/白天', 'Toggle night/day', 'Tukar malam/siang'],
     settingsTitle: ['设置', 'Settings', 'Tetapan'],
@@ -1384,10 +1383,10 @@
   }
 
   /* ============================================================
-   *  栏目数据（静态，三语）
+   *  工具数据（静态，三语）
    *  url     : 点击卡片箭头按钮（.ch-go）后进入的地址；留空表示「链接预留位」或「待定」，点击只提示不跳转
-   *  preview : 悬停预览 iframe 的地址；留空表示暂无子网页，展示待定设计画面
-   *  子页面与首页同目录部署，故均为相对路径（若改为独立站点，替换为完整 URL 即可）
+   *  preview : 悬停 / 点击卡片时预览 iframe 的地址；留空表示暂无对应工具页，展示待定设计画面
+   *  工具页与首页同目录部署，故预览为相对路径；跳转 url 为线上地址
    * ============================================================ */
   const CHANNELS = [
     {
@@ -1607,7 +1606,7 @@
   function applyLanguage() {
     const primary = settings.langs[0] || 'zh';
     document.documentElement.lang = primary === 'zh' ? 'zh-CN' : primary;
-    document.title = "CAT's Yield Network // " + t('portalTitle');
+    document.title = "CAT's Simple Tool // " + t('barPortal');
 
     $$('[data-i18n]').forEach(node => {
       const key = node.dataset.i18n;
@@ -1622,12 +1621,12 @@
 
     renderChannels();
     updateThemeButton();
-    renderSettings();
+    if (dom.settingsModal && dom.settingsModal.classList.contains('open')) renderSettings();
     if (state.previewState === 'offline') setText('pvLoadingText', t('previewOffline'));
   }
 
   /* ============================================================
-   *  栏目 / 监视器
+   *  工具列表 / 预览监视器
    * ============================================================ */
   function chLocalized(ch) {
     return {
@@ -1742,7 +1741,7 @@
     dom.previewScreen.setAttribute('aria-label', fill(t(ch.preview ? 'previewAria' : 'tbdAria'), { title: loc.title }));
     dom.previewFrame.title = loc.title + ' — live preview';
     dom.monitor.classList.toggle('is-hot', !!(opts && opts.hot));
-    // 切栏目即换预览源（地址未变或仍在 idle 时不重复加载）
+    // 切换工具即换预览源（地址未变或仍在 idle 时不重复加载）
     if (state.previewState !== 'idle') loadPreview(false);
   }
 
@@ -1758,7 +1757,7 @@
 
   /* ============================================================
    *  预览 iframe（单实例，1440×900 缩放）
-   *  按当前栏目切换预览源；无预览源的栏目（待定）切到待定设计画面
+   *  按当前工具切换预览源；无预览源的工具（待定）切到待定设计画面
    * ============================================================ */
   function updatePreviewScale() {
     if (!dom.previewScreen || !dom.previewFrame) return;
@@ -1775,7 +1774,7 @@
     if (!frame || !screen) return;
 
     if (!ch.preview) {
-      // 待定栏目：不加载 iframe，改显示待定设计画面
+      // 待定工具：不加载 iframe，改显示待定设计画面
       state.previewSeq++;
       state.previewState = 'tbd';
       state.previewUrl = '';
@@ -2027,7 +2026,7 @@
   function navigateToChannel(ch) {
     if (!ch || state.navigating) return;
     if (!ch.url) {
-      // 链接预留位 / 待定栏目：不跳转，仅提示当前状态
+      // 链接预留位 / 待定工具：不跳转，仅提示当前状态
       toast(ch.code + ' · ' + tBoth(ch.tbd ? 'toastTbd' : 'toastLinkPending'));
       return;
     }
@@ -2089,11 +2088,11 @@
       dom.viewportArea.scrollTo({ top: 0, behavior: 'smooth' });
     });
 
-    // 栏目列表鼠标移出时取消监视器高亮边框
+    // 工具列表鼠标移出时取消监视器高亮边框
     dom.channelList.addEventListener('mouseleave', () => dom.monitor.classList.remove('is-hot'));
     dom.monTabs.addEventListener('mouseleave', () => dom.monitor.classList.remove('is-hot'));
 
-    // 预览画面仅作展示，不响应点击 / 键盘跳转；跳转只由栏目卡片的箭头按钮触发
+    // 预览画面仅作展示，不响应点击 / 键盘跳转；跳转只由工具卡片的箭头按钮触发
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape' && dom.settingsModal.classList.contains('open')) closeSettings();
