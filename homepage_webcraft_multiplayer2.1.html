@@ -767,6 +767,14 @@
     outline-offset: 2px;
     cursor: text;
   }
+  .page ul[data-type="list"]:empty { min-height: 1.6em; }
+  .page ul[data-type="list"] > li[contenteditable="true"] {
+    outline: none;
+    cursor: text;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  .app.canvas-editing .page [data-id]:not(.editing) { -webkit-user-drag: none; }
 
   /* ============ 属性面板 ============ */
   .props { padding: 14px; }
@@ -3116,7 +3124,7 @@
     text: ['正文段落。双击直接编辑，支持换行。', 'Body paragraph. Double-click to edit, supports line breaks.', 'Perenggan badan. Klik dua kali untuk edit.'],
     badge: ['小标签，用于状态或分类。双击改文字。', 'Small tag for status or category. Double-click to edit.', 'Tag kecil untuk status. Klik dua kali untuk edit.'],
     quote: ['引用块，突出一段话。双击改文字。', 'Quote block to emphasize text. Double-click to edit.', 'Blok petikan. Klik dua kali untuk edit.'],
-    list: ['项目列表。右侧每行输入一项。', 'Bullet list. Enter one item per line at right.', 'Senarai. Satu item setiap baris di kanan.'],
+    list: ['项目列表。双击任意列表项直接编辑，回车新增一项。', 'Bullet list. Double-click any item to edit inline; press Enter for a new item.', 'Senarai. Dwi-klik item untuk edit terus; tekan Enter untuk item baharu.'],
     button: ['跳转按钮。右侧可设链接地址，或把图层 / 画布组件拖入属性面板绑定跳转目标。', 'Jump button. Set a link URL, or drag a layer / canvas component into the properties panel to bind a jump target.', 'Butang lompat. Tetapkan URL pautan, atau seret lapisan / komponen kanvas ke panel sifat untuk ikat sasaran lompat.'],
     image: ['图片。拖宽度滑块可缩放，右侧填图片地址。', 'Image. Drag width slider to resize; set URL at right.', 'Imej. Seret gelangsar lebar untuk saiz.'],
     input: ['输入框。右侧设置占位提示文字。', 'Text field. Set placeholder text at right.', 'Medan teks. Tetapkan pemegang tempat di kanan.'],
@@ -3244,17 +3252,6 @@
   function roomUrl(code) {
     const base = location.pathname || './';
     return code ? base + '?room=' + code : base;
-  }
-
-  // 单人模式链接（去掉 room 参数，保留其余查询与 hash）
-  function cleanUrl() {
-    try {
-      const u = new URL(location.href);
-      u.searchParams.delete('room');
-      return u.toString();
-    } catch (e) {
-      return location.href.split('?')[0];
-    }
   }
 
   // 以 URL 为单一真相：创建/加入跳转到多人链接，退出回到单人链接
@@ -3804,9 +3801,12 @@
     });
   }
 
-  // 页内断开房间：清空连接、定时器与同步状态（不刷新页面）
-  function teardownRoom() {
-    if (!collab.active) return false;
+  // 彻底退出多人模式：断开连接、清空同步状态、回到单人模式链接
+  function leaveRoom(silent) {
+    if (!collab.active) {
+      setUrlRoom('', true);
+      return;
+    }
     publish({ t: 'leave', from: collab.myId });
     const client = collab.client;
     stopHeartbeat();
@@ -3826,32 +3826,12 @@
     collab.lastStateKey = '';
     collab.pendingCode = '';
     setTimeout(() => { if (client) { try { client.end(true); } catch (e) {} } }, 60);
+    // 回到单人模式链接，避免刷新/分享时重新进入房间
+    setUrlRoom('', true);
     updateCollabUI();
     renderCollab();
     renderRemoteCursors();
-    return true;
-  }
-
-  // 彻底退出多人模式：断开连接、清空同步状态、回到单人模式链接，
-  // 并主动刷新页面（单人模式链接），确保退出后继续编辑不会再改动房间线上内容
-  function leaveRoom(silent) {
-    if (!collab.active) {
-      setUrlRoom('', true);
-      return;
-    }
-    teardownRoom();
-    // 先做链接回退与本地保存：任何环境下退出后都不再广播
-    setUrlRoom('', true);
-    saveState();
     if (!silent) toast(tBoth('collabLeftToast'));
-    // 主动刷新回单人模式链接：彻底释放连接、定时器与页面状态，避免"假退出"
-    try { sessionStorage.setItem('webcraft-left-room', '1'); } catch (e) {}
-    const url = cleanUrl();
-    setTimeout(() => {
-      try { window.location.replace(url); } catch (e) {}
-      // 若环境阻止跳转：清除标记，避免下次正常加载时误弹提示
-      setTimeout(() => { try { sessionStorage.removeItem('webcraft-left-room'); } catch (e) {} }, 1500);
-    }, 120);
   }
 
   function renderRemoteCursors() {
@@ -4002,7 +3982,7 @@
     leaveBtn.type = 'button';
     leaveBtn.className = 'btn ghost danger collab-leave';
     leaveBtn.innerHTML = icon('x', 14) + '<span>' + escapeHTML(tBoth('collabLeave')) + '</span>';
-    leaveBtn.addEventListener('click', () => leaveRoom());
+    leaveBtn.addEventListener('click', leaveRoom);
     collabBody.appendChild(leaveBtn);
   }
 
@@ -4054,7 +4034,7 @@
     try { room = (new URLSearchParams(location.search).get('room') || '').toUpperCase(); } catch (e) {}
     if (/^[A-Z0-9]{6}$/.test(room)) {
       if (!collab.active || collab.code !== room) {
-        if (collab.active) teardownRoom();
+        if (collab.active) leaveRoom(true);
         collab.pendingCode = room;
         joinRoom(room, true, true);
       }
@@ -4343,7 +4323,8 @@
     tree: [],
     selectedId: null,
     device: 'desktop',
-    preview: false
+    preview: false,
+    editing: null
   };
 
   let history = [];
@@ -6060,6 +6041,7 @@
   }
 
   function renderPage() {
+    if (state.editing) finishCanvasEditing();
     if (!searchRendering) {
       clearTimeout(searchTimer);
       if (searchState.query || searchState.index !== -1) searchState = { query: '', mode: 'global', index: -1, barId: null, hadFocus: false };
@@ -6126,7 +6108,7 @@
         el.readOnly = !state.preview;
         break;
       case 'list':
-        renderListItems(el, node);
+        if (!el.classList.contains('editing') && !el.querySelector('[contenteditable="true"]')) renderListItems(el, node);
         break;
       case 'search': {
         const input = $('[data-search-input]', el);
@@ -7563,16 +7545,50 @@
   }
 
   /* ============================================================
-   *  双击编辑文本
+   *  画布内编辑文本（单组件 + 列表项）
+   *  进入编辑态后统一关闭画布组件拖拽，仅保留编辑宿主内的原生文本选区 / 拖拽复制
    * ============================================================ */
 
-  function startEditing(node, target) {
-    if (target.isContentEditable) return;
-    target.setAttribute('contenteditable', 'true');
-    target.removeAttribute('draggable');
-    target.classList.add('editing');
-    target.focus();
+  function setCanvasDraggable(enabled) {
+    if (!pageEl) return;
+    $$('[data-id]', pageEl).forEach(x => {
+      if (enabled) {
+        if (!state.preview && !x.isContentEditable && !x.closest('[contenteditable="true"]')) x.setAttribute('draggable', 'true');
+      } else {
+        x.removeAttribute('draggable');
+      }
+    });
+  }
 
+  function isCanvasEditing() {
+    return !!(state.editing || (pageEl && pageEl.querySelector('.editing, [contenteditable="true"]')));
+  }
+
+  function enterCanvasEditing(node) {
+    if (state.editing && typeof state.editing.finish === 'function') {
+      const prev = state.editing;
+      prev.finish();
+    }
+    state.editing = null;
+    if (appEl) appEl.classList.add('canvas-editing');
+    setCanvasDraggable(false);
+  }
+
+  function leaveCanvasEditing() {
+    state.editing = null;
+    if (appEl) appEl.classList.remove('canvas-editing');
+    if (!state.preview) setCanvasDraggable(true);
+  }
+
+  function finishCanvasEditing() {
+    if (state.editing && typeof state.editing.finish === 'function') {
+      state.editing.finish();
+    } else if (pageEl && pageEl.querySelector('.editing, [contenteditable="true"]')) {
+      leaveCanvasEditing();
+    }
+  }
+
+  function collapseCaretToEnd(target) {
     try {
       const range = document.createRange();
       range.selectNodeContents(target);
@@ -7581,8 +7597,67 @@
       sel.removeAllRanges();
       sel.addRange(range);
     } catch (err) {}
+  }
+
+  function captureSelectionInside(target) {
+    try {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return null;
+      const range = sel.getRangeAt(0);
+      if (target.contains(range.startContainer) && target.contains(range.endContainer)) return range.cloneRange();
+    } catch (err) {}
+    return null;
+  }
+
+  function restoreSelectionInside(target, savedRange) {
+    if (!savedRange) { collapseCaretToEnd(target); return; }
+    try {
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(savedRange);
+    } catch (err) {
+      collapseCaretToEnd(target);
+    }
+  }
+
+  function insertPlainTextAtCaret(text) {
+    let ok = false;
+    try { ok = document.execCommand('insertText', false, text); } catch (err) {}
+    if (ok) return;
+    try {
+      const sel = window.getSelection();
+      if (!sel || !sel.rangeCount) return;
+      const range = sel.getRangeAt(0);
+      range.deleteContents();
+      const tn = document.createTextNode(text);
+      range.insertNode(tn);
+      range.setStartAfter(tn);
+      range.collapse(true);
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (err) {}
+  }
+
+  function startEditing(node, target) {
+    if (!target || target.isContentEditable) return;
+    if (state.selectedId !== node.id) select(node.id);
+    const savedRange = captureSelectionInside(target);
+    enterCanvasEditing(node);
+    target.setAttribute('contenteditable', 'true');
+    target.classList.add('editing');
+    target.removeAttribute('draggable');
+
+    const session = {
+      kind: 'text', node: node, target: target, done: false,
+      finish: finish
+    };
+    state.editing = session;
+
+    try { target.focus({ preventScroll: true }); } catch (err) { try { target.focus(); } catch (e2) {} }
+    restoreSelectionInside(target, savedRange);
 
     const onKey = e => {
+      if (e.isComposing || e.keyCode === 229) return;
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
         target.blur();
@@ -7593,24 +7668,224 @@
       e.stopPropagation();
     };
 
-    const finish = () => {
+    function finish() {
+      if (session.done) return;
+      session.done = true;
       target.removeEventListener('blur', finish);
       target.removeEventListener('keydown', onKey);
       const text = (target.innerText || target.textContent || '').replace(/\n+$/, '');
       node.props.text = text;
       target.removeAttribute('contenteditable');
-      target.setAttribute('draggable', 'true');
       target.classList.remove('editing');
       target.textContent = text;
+      if (state.editing === session) leaveCanvasEditing();
       const panelInput = propsPanel.querySelector('[data-content-field="text"]');
       if (panelInput) panelInput.value = text;
       updateLayerLabel(node);
       updateOverlay();
       commit(true);
-    };
+    }
 
     target.addEventListener('blur', finish);
     target.addEventListener('keydown', onKey);
+  }
+
+  /* ---------- 列表：画布内直接编辑列表项 ---------- */
+  function listItemText(li) {
+    if (!li || !li.textContent) return '';
+    let s = (li.innerText || li.textContent || '').replace(/\u00a0/g, ' ').replace(/\r/g, '');
+    s = s.replace(/\n+/g, ' ').replace(/[ \t]+/g, ' ');
+    return s.replace(/[ \t]+$/g, '');
+  }
+
+  function cleanListItems(items) {
+    return (Array.isArray(items) ? items : [])
+      .map(s => String(s == null ? '' : s).replace(/\u00a0/g, ' ').replace(/\s*\n+\s*/g, ' ').trim())
+      .filter(Boolean);
+  }
+
+  function syncListPanel(node) {
+    const panel = propsPanel && propsPanel.querySelector('[data-content-field="items"]');
+    if (panel) panel.value = (node.props.items || []).join('\n');
+  }
+
+  function prepareEditableLi(li) {
+    li.setAttribute('contenteditable', 'true');
+    li.classList.add('list-item-editing');
+    if (!li.textContent && !li.querySelector('br')) li.innerHTML = '<br>';
+  }
+
+  function startListEditing(node, listEl, index) {
+    if (!node || node.type !== 'list' || !listEl) return;
+    if (state.selectedId !== node.id) select(node.id);
+    if (!Array.isArray(node.props.items)) node.props.items = [];
+    const items = node.props.items;
+
+    if (!items.length) {
+      items.push('');
+      renderListItems(listEl, node);
+      index = 0;
+    } else if (index == null || index < 0 || index >= items.length) {
+      items.push('');
+      index = items.length - 1;
+      renderListItems(listEl, node);
+    }
+    let li = listEl.children[index];
+    if (!li) { renderListItems(listEl, node); li = listEl.children[index]; }
+    if (!li || li.isContentEditable) return;
+
+    const savedRange = captureSelectionInside(li);
+    enterCanvasEditing(node);
+    listEl.classList.add('editing');
+    listEl.classList.remove('is-dragging');
+    prepareEditableLi(li);
+
+    const session = {
+      kind: 'list', node: node, listEl: listEl, li: li, index: index, done: false, switching: false,
+      finish: finish
+    };
+    state.editing = session;
+
+    try { li.focus({ preventScroll: true }); } catch (err) { try { li.focus(); } catch (e2) {} }
+    restoreSelectionInside(li, savedRange);
+
+    const onInput = e => {
+      if (session.done || e.target !== session.li) return;
+      node.props.items[session.index] = listItemText(session.li);
+      syncListPanel(node);
+      updateLayerLabel(node);
+      updateOverlay();
+      commit();
+    };
+
+    const onPaste = e => {
+      if (session.done || e.target !== session.li) return;
+      e.preventDefault();
+      e.stopPropagation();
+      const dt = e.clipboardData || window.clipboardData;
+      const text = dt ? String(dt.getData('text/plain') || '').replace(/\r?\n+/g, ' ') : '';
+      insertPlainTextAtCaret(text);
+    };
+
+    const onKeyDown = e => {
+      if (session.done || e.target !== session.li) return;
+      if (e.isComposing || e.keyCode === 229) return;
+      e.stopPropagation();
+      const liNow = session.li;
+
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        session.switching = true;
+        try {
+          const idx = session.index;
+          const text = listItemText(liNow);
+          node.props.items[idx] = text;
+          liNow.textContent = text;
+          if (!text) liNow.innerHTML = '<br>';
+          liNow.removeAttribute('contenteditable');
+          liNow.classList.remove('list-item-editing');
+
+          const newLi = document.createElement('li');
+          newLi.innerHTML = '<br>';
+          if (liNow.parentNode === listEl && liNow.nextSibling) listEl.insertBefore(newLi, liNow.nextSibling);
+          else listEl.appendChild(newLi);
+          node.props.items.splice(idx + 1, 0, '');
+          session.li = newLi;
+          session.index = idx + 1;
+          prepareEditableLi(newLi);
+          try { newLi.focus({ preventScroll: true }); } catch (err) { try { newLi.focus(); } catch (e2) {} }
+          collapseCaretToEnd(newLi);
+          syncListPanel(node);
+          updateLayerLabel(node);
+          updateOverlay();
+          commit();
+        } finally {
+          session.switching = false;
+        }
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (document.activeElement === liNow) liNow.blur();
+        else session.finish();
+        return;
+      }
+
+      if (e.key === 'Backspace') {
+        const sel = window.getSelection();
+        const collapsed = !sel || sel.isCollapsed;
+        if (collapsed && !liNow.textContent.trim()) {
+          e.preventDefault();
+          const idx = session.index;
+          const arr = node.props.items;
+          if (arr.length <= 1) {
+            liNow.removeAttribute('contenteditable');
+            liNow.classList.remove('list-item-editing');
+            session.finish();
+            return;
+          }
+          session.switching = true;
+          try {
+            const prevLi = liNow.previousElementSibling;
+            const nextLi = liNow.nextElementSibling;
+            const targetLi = prevLi || nextLi;
+            const targetIdx = prevLi ? idx - 1 : idx;
+            session.li = targetLi;
+            session.index = targetIdx;
+            liNow.removeAttribute('contenteditable');
+            liNow.classList.remove('list-item-editing');
+            liNow.remove();
+            arr.splice(idx, 1);
+            if (!targetLi) { session.switching = false; session.finish(); return; }
+            prepareEditableLi(targetLi);
+            try { targetLi.focus({ preventScroll: true }); } catch (err) { try { targetLi.focus(); } catch (e2) {} }
+            collapseCaretToEnd(targetLi);
+            syncListPanel(node);
+            updateLayerLabel(node);
+            updateOverlay();
+            commit();
+          } finally {
+            session.switching = false;
+          }
+        }
+      }
+    };
+
+    const onFocusOut = e => {
+      if (session.done || session.switching || e.target !== session.li) return;
+      session.finish();
+    };
+
+    function finish() {
+      if (session.done) return;
+      session.done = true;
+      const curLi = session.li;
+      if (curLi && node.props && Array.isArray(node.props.items) && typeof session.index === 'number' && session.index >= 0 && session.index < node.props.items.length) {
+        node.props.items[session.index] = listItemText(curLi);
+      }
+      if (curLi) {
+        curLi.removeAttribute('contenteditable');
+        curLi.classList.remove('list-item-editing');
+      }
+      listEl.removeEventListener('input', onInput);
+      listEl.removeEventListener('keydown', onKeyDown);
+      listEl.removeEventListener('paste', onPaste);
+      listEl.removeEventListener('focusout', onFocusOut);
+      node.props.items = cleanListItems(node.props.items);
+      listEl.classList.remove('editing');
+      if (listEl.isConnected) renderListItems(listEl, node);
+      if (state.editing === session) leaveCanvasEditing();
+      syncListPanel(node);
+      updateLayerLabel(node);
+      updateOverlay();
+      commit(true);
+    }
+
+    listEl.addEventListener('input', onInput);
+    listEl.addEventListener('keydown', onKeyDown);
+    listEl.addEventListener('paste', onPaste);
+    listEl.addEventListener('focusout', onFocusOut);
   }
 
   /* ============================================================
@@ -8988,13 +9263,12 @@
     appEl.classList.toggle('preview', on);
     if (on) {
       closeDrawers();
+      if (state.editing) finishCanvasEditing();
       const editing = pageEl.querySelector('[contenteditable="true"]');
       if (editing) editing.blur();
-      $$('[data-id]', pageEl).forEach(x => x.removeAttribute('draggable'));
+      setCanvasDraggable(false);
     } else {
-      $$('[data-id]', pageEl).forEach(x => {
-        if (!x.isContentEditable) x.setAttribute('draggable', 'true');
-      });
+      setCanvasDraggable(true);
     }
     // 预览时搜索框与输入框组件可正常输入，编辑态保持只读以便选中 / 拖拽组件
     $$('[data-search-input], input[data-type="input"]', pageEl).forEach(input => { input.readOnly = !on; });
@@ -9166,7 +9440,7 @@
       if (touchDrag && touchDrag.active) return;
       const t = e.touches[0];
       const target = e.target;
-      let kind = null, source = null, id = null, type = null;
+      let kind = null, source = null, id = null, type = null, hitLi = null;
       if (target.closest) {
         const block = target.closest('.block-item');
         const layerItem = target.closest('.layer-item');
@@ -9178,14 +9452,15 @@
           kind = 'layer'; source = layerItem; id = layerItem.dataset.layerId;
         } else if (navItem && pageEl.contains(navItem) && !target.closest('[data-nav-pin], [data-nav-add], [data-nav-toggle]')) {
           kind = 'chapter'; source = navItem; id = navItem.dataset.navId;
-        } else if (pageNode && pageEl.contains(pageNode) && !pageNode.isContentEditable && !target.closest('input, textarea, select')) {
+        } else if (pageNode && pageEl.contains(pageNode) && !pageNode.isContentEditable && !isCanvasEditing() && !target.closest('.editing, [contenteditable="true"]') && !target.closest('input, textarea, select')) {
           kind = 'move'; source = pageNode; id = pageNode.dataset.id;
+          hitLi = target.closest('li');
         }
       }
       if (kind !== 'move') lastTap = null;
       if (!kind) return;
       touchDrag = {
-        kind: kind, source: source, id: id, type: type,
+        kind: kind, source: source, id: id, type: type, hitLi: hitLi,
         sx: t.clientX, sy: t.clientY, x: t.clientX, y: t.clientY,
         active: false, moved: false, timer: 0, raf: 0
       };
@@ -9227,6 +9502,13 @@
               e.preventDefault();
               suppressClickUntil = Date.now() + 180;
               startEditing(node, td.source);
+            } else if (node && node.type === 'list') {
+              e.preventDefault();
+              suppressClickUntil = Date.now() + 180;
+              const items = node.props.items || [];
+              let idx = -1;
+              if (td.hitLi && td.source.contains(td.hitLi)) idx = Array.prototype.indexOf.call(td.source.children, td.hitLi);
+              startListEditing(node, td.source, idx >= 0 ? idx : items.length);
             }
           } else {
             lastTap = { time: now, x: t.clientX, y: t.clientY, id: td.id };
@@ -9333,6 +9615,7 @@
 
     // 画布：选中
     pageEl.addEventListener('click', e => {
+      if (!state.preview && e.target.closest && e.target.closest('.editing, [contenteditable="true"]')) return;
       const searchClear = e.target.closest('[data-search-clear]');
       if (searchClear) {
         e.preventDefault();
@@ -9472,6 +9755,16 @@
     pageEl.addEventListener('input', onSearchValueChange);
     pageEl.addEventListener('search', onSearchValueChange);
 
+    // 编辑态：禁止从画布组件发起拖拽；编辑宿主内的原生文本拖选 / 拖拽复制保持可用
+    pageEl.addEventListener('dragstart', e => {
+      if (state.preview) return;
+      if (!isCanvasEditing()) return;
+      const host = e.target.closest && e.target.closest('[contenteditable="true"]');
+      if (host) { e.stopPropagation(); return; }
+      e.preventDefault();
+      e.stopPropagation();
+    }, true);
+
     // 栏目拖拽排序（编辑器内，与导出页面逻辑一致）
     pageEl.addEventListener('dragstart', e => {
       const navItem = e.target.closest && e.target.closest('[data-nav-id]');
@@ -9505,15 +9798,17 @@
     pageEl.addEventListener('mousedown', e => {
       if (e.target.closest && e.target.closest('[data-search-clear]')) { e.preventDefault(); return; }
       if (state.preview) return;
+      if (e.target.closest && e.target.closest('.editing, [contenteditable="true"]')) return;
       const target = e.target.closest('[data-id]');
       if (!target) return;
       if (target.isContentEditable) return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') e.preventDefault();
     });
 
-    // 画布：双击编辑
+    // 画布：双击编辑（单组件 + 列表项）
     pageEl.addEventListener('dblclick', e => {
       if (state.preview) return;
+      if (e.target.closest && e.target.closest('[contenteditable="true"]')) return;
       const target = e.target.closest('[data-id]');
       if (!target || !pageEl.contains(target)) return;
       const node = findNode(target.dataset.id);
@@ -9521,6 +9816,13 @@
       if (['heading', 'text', 'quote', 'badge', 'button'].indexOf(node.type) !== -1) {
         e.preventDefault();
         startEditing(node, target);
+      } else if (node.type === 'list') {
+        e.preventDefault();
+        const li = e.target.closest('li');
+        const items = node.props.items || [];
+        let idx = items.length ? items.length - 1 : 0;
+        if (li && target.contains(li)) idx = Array.prototype.indexOf.call(target.children, li);
+        startListEditing(node, target, idx);
       }
     });
 
@@ -9540,6 +9842,7 @@
     // 画布：拖拽开始
     pageEl.addEventListener('dragstart', e => {
       if (state.preview) return;
+      if (isCanvasEditing()) { e.preventDefault(); return; }
       const target = e.target.closest('[data-id]');
       if (!target || !pageEl.contains(target)) return;
       if (target.isContentEditable) { e.preventDefault(); return; }
@@ -9754,13 +10057,6 @@
     saveState();
     updateCollabBadge();
     autoJoinFromUrl();
-    // 退出房间后已刷新回单人模式：给出提示
-    try {
-      if (sessionStorage.getItem('webcraft-left-room')) {
-        sessionStorage.removeItem('webcraft-left-room');
-        setTimeout(() => toast(tBoth('collabLeftToast')), 150);
-      }
-    } catch (e) {}
   }
 
   if (document.readyState === 'loading') {
